@@ -604,12 +604,14 @@ async function main() {
     ].map((file) => resolve(process.cwd(), file));
     const offenders: string[] = [];
     for (const file of files) {
-      const text = readFileSync(file, "utf8");
+      let text = readFileSync(file, "utf8");
+      // sample.ts 는 한국어 샘플(한국 화면)을 함께 갖고 있으므로 영어 부분만 검사한다.
+      if (file.endsWith("sample.ts")) {
+        const start = text.indexOf("SAMPLE_HEADERS_EN");
+        text = start >= 0 ? text.slice(start) : text;
+      }
       text.split("\n").forEach((line, index) => {
-        if (!forbidden.test(line)) return;
-        // sample.ts 는 한국어 샘플(한국 화면)을 함께 갖고 있으므로, 영어 부분만 검사한다.
-        if (file.endsWith("sample.ts") && index < 190) return;
-        offenders.push(`${file}:${index + 1}`);
+        if (forbidden.test(line)) offenders.push(`${file}:${index + 1}`);
       });
     }
     assert.deepEqual(offenders, []);
