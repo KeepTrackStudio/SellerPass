@@ -1,6 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+
+// AdSense 승인 후 Vercel 환경변수 NEXT_PUBLIC_ADSENSE_CLIENT 에
+// "ca-pub-0000000000000000" 형태의 클라이언트 ID를 넣으면 광고 스크립트가 로드됩니다.
+// 값이 없으면 스크립트를 전혀 불러오지 않아, 승인 전 페이지에는 영향이 없습니다.
+const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
 
 export const metadata: Metadata = {
   title: "SellerPass | 해외몰 상품을 국내 마켓 엑셀로 3분 변환",
@@ -38,6 +44,17 @@ export default function RootLayout({
       <body className="min-h-screen bg-ink-950 antialiased">
         {children}
         <Analytics />
+        {ADSENSE_CLIENT ? (
+          <Script
+            id="google-adsense"
+            async
+            strategy="afterInteractive"
+            crossOrigin="anonymous"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(
+              ADSENSE_CLIENT
+            )}`}
+          />
+        ) : null}
       </body>
     </html>
   );

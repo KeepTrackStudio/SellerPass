@@ -1,4 +1,5 @@
 import Workspace from "../components/Workspace";
+import SiteFooter from "../components/SiteFooter";
 
 const PAINS = [
   {
@@ -265,25 +266,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-white/5 py-6">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            <a
-              href="https://keeptrackstudio.github.io/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
-            >
-              KeepTrackStudio 소개 <span aria-hidden>↗</span>
-              <span className="sr-only">(새 창)</span>
-            </a>{" "}
-            · © 2026 KeepTrackStudio · SellerPass MVP v1
-          </p>
-          <p className="text-slate-500">
-            SellerPass는 파일을 서버에 저장하지 않습니다.
-          </p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
