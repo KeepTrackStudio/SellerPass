@@ -2,8 +2,24 @@ import type { OptimizeItem } from "./types";
 
 export const DEFAULT_MODEL = "gemini-2.5-flash";
 
+/**
+ * 고성능 모델이 한도(429)·지연(503)·미지원(404) 등으로 실패하면
+ * 자동으로 하위(경량) 모델로 내려가며 재시도한다.
+ */
+export const MODEL_FALLBACK_CHAIN = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-2.0-flash-lite",
+] as const;
+
 export function getGeminiModel(): string {
   return (process.env.GEMINI_MODEL ?? "").trim() || DEFAULT_MODEL;
+}
+
+export function getGeminiModelChain(): string[] {
+  const primary = getGeminiModel();
+  return [primary, ...MODEL_FALLBACK_CHAIN.filter((m) => m !== primary)];
 }
 
 /** GEMINI_API_KEY 가 설정돼 있는지. 없으면 앱은 규칙 기반 정제로 동작한다. */
@@ -46,12 +62,12 @@ function extractJson(text: string): GeminiPayload | null {
   return null;
 }
 
-async function callOnce(
+async function callOnceWithModel(
   batch: OptimizeItem[],
-  opts: { limit: number; forbidden: string[] }
+  opts: { limit: number; forbidden: string[] },
+  model: string
 ): Promise<Map<string, string>> {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
-  const model = getGeminiModel();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
   const forbiddenNote = opts.forbidden.length
@@ -140,9 +156,31 @@ async function callOnce(
   return result;
 }
 
+async function callOnce(
+  batch: OptimizeItem[],
+  opts: { limit: number; forbidden: string[] }
+): Promise<Map<string, string>> {
+  const chain = getGeminiModelChain();
+  let lastError: unknown;
+  for (const model of chain) {
+    try {
+      return await callOnceWithModel(batch, opts, model);
+    } catch (error) {
+      lastError = error;
+      const msg = error instanceof Error ? error.message : String(error);
+      // 잘못된 API 키(400/401/403)면 다른 모델로 재시도해도 동일하므로 즉시 중단
+      if (/API key not valid|API_KEY_INVALID|Gemini 401|Gemini 403/i.test(msg)) {
+        throw error;
+      }
+      // 429(한도), 404, 500/503, 타임아웃 등은 다음 하위 모델로 자동 폴백
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("All Gemini models failed");
+}
+
 /**
  * Gemini 로 상품명을 한국어 마켓용으로 최적화한다.
- * 배치(20개)로 나눠 호출하고, 실패한 배치는 결과에서 빠진다(호출부에서 규칙 엔진으로 채움).
+ * 배치(20개)로 나눠 호출하고, 상위 모델이 한도 등에 걸리면 하위 모델로 자동 내려간다.
  */
 export async function optimizeWithGemini(
   items: OptimizeItem[],
