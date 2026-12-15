@@ -35,6 +35,7 @@ npm test         # 변환 파이프라인 검증 (29개 검사)
 | --- | --- | --- |
 | `GEMINI_API_KEY` | 선택 | Google AI Studio 에서 발급. 없으면 규칙 기반 정제 모드로 동작 |
 | `GEMINI_MODEL` | 선택 | 기본값 `gemini-2.5-flash` |
+| `NEXT_PUBLIC_ADSENSE_CLIENT` | 선택 | AdSense 승인 후 발급받은 클라이언트 ID(`ca-pub-...`). 값이 있을 때만 광고 스크립트가 로드됩니다 |
 
 `.env.example` 참고. 로컬에서는 `.env.local`, Vercel 에서는 Project → Settings → Environment Variables 에 넣습니다.
 
