@@ -1,0 +1,40 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "SellerPass | 해외몰 상품을 국내 마켓 엑셀로 3분 변환",
+  description:
+    "타오바오·알리·아마존 상품 CSV/엑셀을 올리면 컬럼 자동 매핑, 상품명·금지어 정제, 마진 반영 판매가 계산, 스마트스토어·쿠팡 업로드용 .xlsx 다운로드까지 한 번에 처리합니다.",
+  keywords: [
+    "구매대행",
+    "위탁판매",
+    "스마트스토어 엑셀",
+    "쿠팡 윙 양식",
+    "상품명 번역",
+    "마진 계산기",
+    "SellerPass",
+  ],
+  openGraph: {
+    title: "SellerPass — 해외몰 상품 → 국내 마켓 엑셀 변환",
+    description:
+      "해외몰 상품 데이터를 스마트스토어·쿠팡 등록 양식으로. 컬럼 자동 매핑 · 상품명 정제 · 마진 반영 판매가 · 실제 xlsx 다운로드.",
+    type: "website",
+    locale: "ko_KR",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#060912",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="ko">
+      <body className="min-h-screen bg-ink-950 antialiased">{children}</body>
+    </html>
+  );
+}

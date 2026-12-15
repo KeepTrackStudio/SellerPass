@@ -1,0 +1,28 @@
+{
+  "name": "sellerpass",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SellerPass — 해외몰 상품 데이터를 국내 마켓(스마트스토어/쿠팡) 등록 양식 엑셀로 변환하는 셀러용 웹 툴",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx tests/verify.ts"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.1.13",
+    "@types/node": "22.15.3",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "tailwindcss": "4.1.13",
+    "tsx": "4.20.3",
+    "typescript": "5.9.2"
+  }
+}

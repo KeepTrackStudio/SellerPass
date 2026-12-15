@@ -1,0 +1,157 @@
+import type { SourceTable } from "./types";
+
+/**
+ * "샘플 데이터로 바로 체험하기" 버튼이 쓰는 예시.
+ * 실제 해외몰 수집 파일처럼 중국어·영문 상품명, 통화 표기, 이모지·과장 문구가 섞여 있다.
+ */
+export const SAMPLE_HEADERS = [
+  "标题(Title)",
+  "价格(CNY)",
+  "国际运费",
+  "规格",
+  "主图",
+  "商品链接",
+  "品牌",
+  "类目",
+  "库存",
+  "货号",
+];
+
+export const SAMPLE_TABLE: SourceTable = {
+  headers: SAMPLE_HEADERS,
+  fileName: "sample_taobao_10items.csv",
+  sheetName: "상품수집",
+  sheetNames: ["상품수집"],
+  rows: [
+    [
+      "【爆款】无线蓝牙耳机 降噪 运动防水 (白色/黑色)",
+      "¥129.00",
+      "28",
+      "白色/黑色",
+      "https://cdn.example.com/img/earbuds-01.jpg",
+      "https://item.taobao.com/item.htm?id=1000001",
+      "SanKing",
+      "数码配件",
+      "350",
+      "SK-EB-01",
+    ],
+    [
+      "Apple AirPods Pro 2nd Gen USB-C 原装 正品 特价!!!",
+      "US $189.50",
+      "32",
+      "화이트",
+      "https://cdn.example.com/img/airpods-pro-2.jpg",
+      "https://www.amazon.com/dp/B0CHWRXH8B",
+      "Apple",
+      "무선이어폰",
+      "40",
+      "AP-PRO2-UC",
+    ],
+    [
+      "304不锈钢保温杯 500ml 大容量 便携 车载 保温瓶",
+      "￥68.80",
+      "15",
+      "500ml / 실버",
+      "https://cdn.example.com/img/tumbler-500.jpg",
+      "https://detail.1688.com/offer/7000003.html",
+      "HOMEIN",
+      "주방용품",
+      "120",
+      "HI-TB-500",
+    ],
+    [
+      "Women's Oversized Hoodie Sweatshirt Fleece Lined (S/M/L) 秋冬加厚",
+      "$32.99",
+      "US $6.50",
+      "S/M/L / 그레이",
+      "https://cdn.example.com/img/hoodie-oversize.jpg",
+      "https://www.aliexpress.com/item/1005006.html",
+      "",
+      "여성의류",
+      "80",
+      "AE-HD-101",
+    ],
+    [
+      "厨房多功能切菜神器 家用 蔬菜切片器 ★★★ 限时特价",
+      "39.9元",
+      "12",
+      "그린",
+      "https://cdn.example.com/img/slicer-green.jpg",
+      "https://item.taobao.com/item.htm?id=1000005",
+      "",
+      "주방도구",
+      "210",
+      "TB-SL-009",
+    ],
+    [
+      "Amazon Basics USB-C to USB-A Cable 3ft (2-Pack) 高速充电数据线",
+      "$9.99",
+      "$0",
+      "3ft / 블랙 / 2개입",
+      "https://cdn.example.com/img/usb-c-cable.jpg",
+      "https://www.amazon.com/dp/B00NH11KIK",
+      "Amazon Basics",
+      "케이블",
+      "500",
+      "AM-UC-3FT",
+    ],
+    [
+      "儿童卡通恐龙睡衣 法兰绒 家居服 冬季加厚 男童女童 宝宝 珊瑚绒 套装 亲子装 保暖 居家 外穿 可爱 舒适 柔软 透气 亲肤 不起球 不掉色 不缩水 工厂直销 一件代发 支持混批 现货速发 量大从优 一件起批 支持定制 免费拿样 品质保证 厂家直销 跨境专供",
+      "88.00",
+      "22",
+      "100/110/120/130",
+      "https://cdn.example.com/img/kids-pajama.jpg",
+      "https://item.taobao.com/item.htm?id=1000007",
+      "",
+      "아동의류",
+      "60",
+      "TB-PJ-777",
+    ],
+    [
+      "Portable Neck Fan 4000mAh Rechargeable Bladeless 静音 挂脖风扇",
+      "$24.90",
+      "US $4.20",
+      "화이트",
+      "https://cdn.example.com/img/neck-fan.jpg",
+      "https://www.aliexpress.com/item/1005008.html",
+      "CoolBreeze",
+      "휴대용가전",
+      "150",
+      "AE-NF-400",
+    ],
+    [
+      "日本进口 洗面奶 氨基酸 敏感肌 保湿 清洁 毛孔 泡沫 洁面 男女通用 100g",
+      "1,980日元",
+      "900",
+      "100g",
+      "https://cdn.example.com/img/face-wash.jpg",
+      "https://item.rakuten.co.jp/shop/facewash100",
+      "",
+      "스킨케어",
+      "90",
+      "JP-FW-100",
+    ],
+    [
+      "大容量收纳箱  折叠  家用 衣物 玩具 收纳 整理箱 加厚 带盖",
+      "¥45.00",
+      "18",
+      "60L / 베이지",
+      "https://cdn.example.com/img/storage-box.jpg",
+      "",
+      "",
+      "수납용품",
+      "",
+      "TB-SB-60",
+    ],
+  ],
+};
+
+/** 샘플을 CSV 문자열로도 쓸 수 있게 (테스트·복사용) */
+export function sampleAsCsv(): string {
+  const esc = (value: string) =>
+    /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  return [
+    SAMPLE_HEADERS.map(esc).join(","),
+    ...SAMPLE_TABLE.rows.map((row) => row.map(esc).join(",")),
+  ].join("\r\n");
+}

@@ -1,0 +1,159 @@
+import type { OptimizeItem } from "./types";
+
+export const DEFAULT_MODEL = "gemini-2.5-flash";
+
+export function getGeminiModel(): string {
+  return (process.env.GEMINI_MODEL ?? "").trim() || DEFAULT_MODEL;
+}
+
+/** GEMINI_API_KEY 가 설정돼 있는지. 없으면 앱은 규칙 기반 정제로 동작한다. */
+export function isGeminiConfigured(): boolean {
+  return Boolean((process.env.GEMINI_API_KEY ?? "").trim());
+}
+
+const SYSTEM_PROMPT = `당신은 한국 온라인 마켓(네이버 스마트스토어·쿠팡) 상품명을 쓰는 카피라이터입니다.
+해외몰(타오바오·알리익스프레스·아마존·라쿠텐)의 중국어/영어/일본어 상품명과 옵션명을 받아, 그대로 등록해도 되는 한국어 상품명으로 바꿉니다.
+
+규칙:
+1. 자연스러운 한국어 상품명으로 번역합니다. 브랜드·모델명·숫자·단위는 그대로 둡니다(예: Apple, USB-C, 500ml, 2개입).
+2. 검색에 실제로 쓰이는 핵심 키워드(제품 종류, 소재, 용량, 색상, 대상)를 앞쪽에 둡니다.
+3. 다음은 반드시 제거합니다: 과장·최상급·보장 표현(최저가, 최고, 1위, 완판, 정품, 공식, 100%, 무조건, 절대, 완벽, 특가, 한정수량 등), 이모지·장식 특수문자(★, 【】, !!!), 원산지 자랑 문구(정품, 原装 등), 도매용 문구(一件代发, 混批, 工厂直销 등).
+4. 옵션명이 따로 주어지면 색상/사이즈/용량을 한국어 표기로 다듬어 상품명 뒤에 자연스럽게 붙입니다.
+5. 상품명은 공백 포함 {limit}자를 넘지 않습니다.
+6. 같은 단어를 반복하지 않고, 상품과 무관한 판매용 문구를 넣지 않습니다.
+7. 입력에 없는 기능이나 스펙을 새로 만들지 않습니다. 확신할 수 없는 단어는 원문 음차 대신 일반적인 표현으로 둡니다.
+
+출력은 JSON 하나만: {"items":[{"id":"<입력 id>","name":"<한국어 상품명>"}]}`;
+
+interface GeminiPayload {
+  items: { id: string; name: string }[];
+}
+
+function extractJson(text: string): GeminiPayload | null {
+  const trimmed = text.trim();
+  const candidates = [trimmed];
+  const start = trimmed.indexOf("{");
+  const end = trimmed.lastIndexOf("}");
+  if (start !== -1 && end > start) candidates.push(trimmed.slice(start, end + 1));
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate) as GeminiPayload;
+      if (parsed && Array.isArray(parsed.items)) return parsed;
+    } catch {
+      // 다음 후보 시도
+    }
+  }
+  return null;
+}
+
+async function callOnce(
+  batch: OptimizeItem[],
+  opts: { limit: number; forbidden: string[] }
+): Promise<Map<string, string>> {
+  const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+  const model = getGeminiModel();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+  const forbiddenNote = opts.forbidden.length
+    ? `\n특히 다음 단어는 절대 포함하지 마세요: ${opts.forbidden.slice(0, 40).join(", ")}`
+    : "";
+
+  const body = {
+    systemInstruction: {
+      parts: [
+        {
+          text: SYSTEM_PROMPT.replace("{limit}", String(opts.limit)) + forbiddenNote,
+        },
+      ],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: JSON.stringify({
+              limit: opts.limit,
+              items: batch.map((item) => ({
+                id: item.id,
+                title: item.title,
+                options: item.options ?? "",
+              })),
+            }),
+          },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: 2048,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          items: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                id: { type: "STRING" },
+                name: { type: "STRING" },
+              },
+              required: ["id", "name"],
+            },
+          },
+        },
+        required: ["items"],
+      },
+    },
+  };
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => "");
+    throw new Error(`Gemini ${response.status}: ${text.slice(0, 300)}`);
+  }
+
+  const data = (await response.json()) as {
+    candidates?: { content?: { parts?: { text?: string }[] } }[];
+  };
+  const text =
+    data.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("") ??
+    "";
+  const parsed = extractJson(text);
+  const result = new Map<string, string>();
+  if (!parsed) return result;
+  for (const item of parsed.items) {
+    if (item && typeof item.id === "string" && typeof item.name === "string") {
+      const name = item.name.trim();
+      if (name) result.set(item.id, name);
+    }
+  }
+  return result;
+}
+
+/**
+ * Gemini 로 상품명을 한국어 마켓용으로 최적화한다.
+ * 배치(20개)로 나눠 호출하고, 실패한 배치는 결과에서 빠진다(호출부에서 규칙 엔진으로 채움).
+ */
+export async function optimizeWithGemini(
+  items: OptimizeItem[],
+  opts: { limit: number; forbidden: string[] }
+): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const batchSize = 20;
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    const partial = await callOnce(batch, opts);
+    for (const [id, name] of partial) result.set(id, name);
+  }
+  return result;
+}
