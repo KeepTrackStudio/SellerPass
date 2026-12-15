@@ -105,7 +105,7 @@ async function main() {
     const table = readWorkbookBuffer(buffer, "upload.xlsx");
     assert.equal(table.sheetName, "상품수집");
     assert.equal(table.rows.length, 10);
-    assert.equal(table.headers[0], "标题(Title)");
+    assert.equal(table.headers[0], "Title");
   });
 
   console.log("\n[2] 컬럼 자동 매핑");
