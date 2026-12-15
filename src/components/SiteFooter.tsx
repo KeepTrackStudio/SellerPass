@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const NOTION_DOC_URL =
+  "https://pepper-hyssop-169.notion.site/SellerPass-437baf2da3bc8111b7d9c401c4cb17a9";
+
 export default function SiteFooter() {
   return (
     <footer className="border-t border-white/5 py-6">
@@ -37,6 +40,15 @@ export default function SiteFooter() {
             className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
           >
             문의
+          </a>
+          <a
+            href={NOTION_DOC_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
+          >
+            노션 공식 문서 <span aria-hidden>↗</span>
+            <span className="sr-only">(새 창)</span>
           </a>
         </nav>
         <p className="text-slate-500">

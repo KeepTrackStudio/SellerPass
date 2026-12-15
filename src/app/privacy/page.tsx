@@ -4,6 +4,8 @@ import SiteFooter from "../../components/SiteFooter";
 
 const EFFECTIVE_DATE = "2026년 12월 15일";
 const CONTACT_EMAIL = "oyc2902@gmail.com";
+const NOTION_DOC_URL =
+  "https://pepper-hyssop-169.notion.site/SellerPass-437baf2da3bc8111b7d9c401c4cb17a9";
 
 export const metadata: Metadata = {
   title: "개인정보처리방침 | SellerPass",
@@ -78,6 +80,27 @@ export default function PrivacyPage() {
           같이 알려 드립니다. 이 방침은 서비스가 실제로 동작하는 방식만 적었으며,
           업로드한 파일은 서버로 전송되지 않습니다.
         </p>
+
+        <a
+          href={NOTION_DOC_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group mt-4 flex items-center justify-between gap-3 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:border-indigo-400/40 hover:bg-indigo-500/15"
+        >
+          <span>
+            <span className="text-slate-100">노션 공식 문서로 보기</span>
+            <span className="mt-0.5 block text-[11px] font-normal text-slate-400">
+              같은 내용을 노션 페이지에서도 확인할 수 있습니다.
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-slate-200"
+          >
+            ↗
+          </span>
+          <span className="sr-only">(새 창)</span>
+        </a>
 
         <div className="mt-6 grid gap-2 sm:grid-cols-3">
           {[
@@ -266,7 +289,16 @@ export default function PrivacyPage() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-[11px] text-slate-400">
           <p>서비스 이용 조건은 이용약관에서 함께 확인할 수 있습니다.</p>
-          <div className="flex gap-4 font-semibold">
+          <div className="flex flex-wrap gap-4 font-semibold">
+            <a
+              href={NOTION_DOC_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-indigo-300 underline decoration-indigo-400/50 underline-offset-2 transition hover:text-indigo-200"
+            >
+              노션 공식 문서 <span aria-hidden>↗</span>
+              <span className="sr-only">(새 창)</span>
+            </a>
             <Link
               href="/terms"
               className="text-slate-200 underline decoration-slate-600 underline-offset-2 transition hover:text-white"
