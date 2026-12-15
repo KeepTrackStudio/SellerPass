@@ -9,6 +9,7 @@ import "./globals.css";
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://seller-pass.vercel.app"),
   title: "SellerPass | 해외몰 상품을 국내 마켓 엑셀로 3분 변환",
   description:
     "타오바오·알리·아마존 상품 CSV/엑셀을 올리면 컬럼 자동 매핑, 상품명·금지어 정제, 마진 반영 판매가 계산, 스마트스토어·쿠팡 업로드용 .xlsx 다운로드까지 한 번에 처리합니다.",
@@ -21,6 +22,12 @@ export const metadata: Metadata = {
     "마진 계산기",
     "SellerPass",
   ],
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  },
   openGraph: {
     title: "SellerPass — 해외몰 상품 → 국내 마켓 엑셀 변환",
     description:
