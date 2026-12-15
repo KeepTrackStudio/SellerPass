@@ -1,16 +1,21 @@
 import type { OptimizeItem } from "./types";
 
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const DEFAULT_MODEL = "gemini-3.8-flash";
 
 /**
  * 고성능 모델이 한도(429)·지연(503)·미지원(404) 등으로 실패하면
  * 자동으로 하위(경량) 모델로 내려가며 재시도한다.
  */
 export const MODEL_FALLBACK_CHAIN = [
+  "gemini-3.8-flash",
+  "gemini-3.7-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash",
+  "gemini-3.5-flash-lite",
   "gemini-2.5-flash",
   "gemini-2.5-flash-lite",
-  "gemini-2.0-flash",
-  "gemini-2.0-flash-lite",
+  "gemini-flash-latest",
+  "gemini-flash-lite-latest",
 ] as const;
 
 export function getGeminiModel(): string {
