@@ -7,8 +7,8 @@ const PAINS = [
     body: "수집한 상품 데이터를 스마트스토어·쿠팡 양식에 맞춰 열을 옮기고 이름을 고치느라 반나절이 사라집니다.",
   },
   {
-    icon: "🈶",
-    title: "중국어·영문 상품명",
+    icon: "🌐",
+    title: "외국어·중문 상품명",
     body: "번역기에 한 줄씩 돌려 붙여넣는 사이 과장 문구와 특수문자가 그대로 남아 등록이 반려됩니다.",
   },
   {
@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     title: "자동 매핑 확인",
-    body: "标题·Price·规格 같은 헤더를 읽어 상품명·원가·옵션·이미지 열을 자동으로 잡습니다. 틀린 열은 드롭다운으로 바꿉니다.",
+    body: "한글·영문·중문 헤더를 읽어 상품명·원가·옵션·이미지 열을 자동으로 잡습니다. 틀린 열은 드롭다운으로 바꿉니다.",
   },
   {
     title: "마진 설정",
@@ -112,7 +112,7 @@ export default function Home() {
         <section className="py-12 sm:py-16">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            구매대행·위탁판매 셀러를 위한 데이터 변환 툴
+            KeepTrackStudio 제공 · 구매대행·위탁판매 셀러를 위한 데이터 변환 툴
           </div>
           <h1 className="mt-4 max-w-3xl text-3xl font-black leading-[1.15] tracking-tight text-white sm:text-5xl">
             해외몰 상품 데이터,
@@ -256,8 +256,7 @@ export default function Home() {
       <footer className="border-t border-white/5 py-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © 2026 KeepTrackStudio · SellerPass MVP v1 — 상품 데이터 변환에 집중한 첫
-            버전입니다.
+            KeepTrackStudio 제공 · © 2026 KeepTrackStudio · SellerPass MVP v1
           </p>
           <p className="text-slate-500">
             SellerPass는 파일을 서버에 저장하지 않습니다.
