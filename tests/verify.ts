@@ -6,7 +6,7 @@
  * 순서로, 브라우저에서 돌 코드를 Node 에서 그대로 돌려 확인한다.
  */
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as XLSX from "xlsx";
 
@@ -20,15 +20,20 @@ import {
 } from "../src/lib/parse";
 import {
   DEFAULT_RATES,
+  DEFAULT_RATES_EN,
   applyRounding,
   computePricing,
   detectCurrency,
   parseAmount,
 } from "../src/lib/pricing";
-import { getPreset } from "../src/lib/presets";
-import { optimizeByRules } from "../src/lib/rule-engine";
-import { DEFAULT_FORBIDDEN_WORDS, sanitizeProductName } from "../src/lib/sanitize";
-import { SAMPLE_TABLE, sampleAsCsv } from "../src/lib/sample";
+import { getPreset, presetsFor } from "../src/lib/presets";
+import { optimizeByRules, optimizeByRulesEn } from "../src/lib/rule-engine";
+import {
+  DEFAULT_FORBIDDEN_WORDS,
+  DEFAULT_FORBIDDEN_WORDS_EN,
+  sanitizeProductName,
+} from "../src/lib/sanitize";
+import { SAMPLE_TABLE, SAMPLE_TABLE_EN, sampleAsCsv } from "../src/lib/sample";
 import { buildProducts, summarize } from "../src/lib/transform";
 import type { PriceSettings } from "../src/lib/types";
 
@@ -435,6 +440,179 @@ async function main() {
       })
     );
     assert.equal(response.status, 400);
+  });
+
+  console.log("\n[9] 영어 버전(/en)");
+  await check("영문 공급 시트의 헤더를 표준 필드로 매핑한다", () => {
+    const { mapping } = autoMap(SAMPLE_TABLE_EN.headers);
+    assert.equal(mapping.name, 0);
+    assert.equal(mapping.price, 1);
+    assert.equal(mapping.shipping, 2);
+    assert.equal(mapping.option, 3);
+    assert.equal(mapping.image, 4);
+    assert.equal(mapping.detailUrl, 5);
+    assert.equal(mapping.brand, 6);
+    assert.equal(mapping.category, 7);
+    assert.equal(mapping.stock, 8);
+    assert.equal(mapping.code, 9);
+    assert.deepEqual(missingRequired(mapping), []);
+  });
+
+  await check("영문 샘플 10건이 USD 판매가로 계산된다", () => {
+    const enSettings: PriceSettings = {
+      currency: "USD",
+      rates: { ...DEFAULT_RATES_EN },
+      sellCurrency: "USD",
+      marginRate: 0.35,
+      feeRate: 0.15,
+      baseShipping: 4.9,
+      useSheetShipping: true,
+      rounding: "round100",
+    };
+    const enMapping = autoMap(SAMPLE_TABLE_EN.headers).mapping;
+    const enProducts = buildProducts(SAMPLE_TABLE_EN, enMapping, enSettings, {
+      limit: 200,
+      forbidden: DEFAULT_FORBIDDEN_WORDS_EN,
+      locale: "en",
+    });
+    assert.equal(enProducts.length, 10);
+    // (18.40 + 2.10) / (1 - 0.15 - 0.35) = 41.00
+    assert.equal(enProducts[0].sellingPrice, 41);
+    assert.equal(enProducts[0].costKRW, 18.4);
+    assert.equal(enProducts[0].shippingKRW, 2.1);
+    // 독/엔 표기도 각자 환율로 USD 로 환산된다
+    assert.equal(enProducts[8].currency, "CNY");
+    assert.equal(enProducts[8].costKRW, Math.round(28 * DEFAULT_RATES_EN.CNY * 100) / 100);
+    // 경고 문구는 영어로 나온다
+    const labels = enProducts.flatMap((product) => product.warnings.map((w) => w.label));
+    assert.ok(labels.length > 0);
+    assert.ok(!/[가-힣]/.test(labels.join(" ")), labels.join(" / "));
+    // 판매가·마진은 소수 2자리까지만 남는다
+    assert.ok(enProducts.every((product) => Math.abs(product.sellingPrice * 100 - Math.round(product.sellingPrice * 100)) < 1e-9));
+  });
+
+  await check("영문 금지어·판매 문구를 지우고 브랜드·모델명은 남긴다", () => {
+    const result = sanitizeProductName(
+      "100% Genuine Bluetooth Earbuds - Best Seller! Free Shipping!!!",
+      { limit: 120, forbidden: DEFAULT_FORBIDDEN_WORDS_EN, locale: "en" }
+    );
+    assert.ok(/bluetooth/i.test(result.value), result.value);
+    assert.ok(!/best seller/i.test(result.value), result.value);
+    assert.ok(!/free shipping/i.test(result.value), result.value);
+    assert.ok(!/genuine/i.test(result.value), result.value);
+    assert.ok(!/[!]/.test(result.value), result.value);
+    assert.ok(result.warnings.some((warning) => warning.kind === "forbidden"));
+  });
+
+  await check("규칙 엔진(영문)은 번역 없이 제목만 정리한다", () => {
+    const result = optimizeByRulesEn("USB-C Cable 3ft Best Seller Hot Sale", {
+      limit: 200,
+      forbidden: DEFAULT_FORBIDDEN_WORDS_EN,
+    });
+    assert.ok(/USB-C Cable 3ft/.test(result.name), result.name);
+    assert.ok(!/best seller/i.test(result.name), result.name);
+    assert.ok(!/hot sale/i.test(result.name), result.name);
+    assert.ok(result.replaced >= 2);
+  });
+
+  await check("영문 화면은 아마존·쇼피파이·범용 양식을 쓴다", () => {
+    const enPresets = presetsFor("en");
+    assert.deepEqual(
+      enPresets.map((preset) => preset.id),
+      ["amazon", "shopify", "universal"]
+    );
+    assert.equal(getPreset("amazon").nameLimit, 200);
+    assert.equal(getPreset("smartstore").nameLimit, 100);
+  });
+
+  await check("영문 워크북은 영어 시트·열 이름으로 만들어진다", () => {
+    const enSettings: PriceSettings = {
+      currency: "USD",
+      rates: { ...DEFAULT_RATES_EN },
+      sellCurrency: "USD",
+      marginRate: 0.35,
+      feeRate: 0.15,
+      baseShipping: 4.9,
+      useSheetShipping: true,
+      rounding: "round100",
+    };
+    const enMapping = autoMap(SAMPLE_TABLE_EN.headers).mapping;
+    const enProducts = buildProducts(SAMPLE_TABLE_EN, enMapping, enSettings, {
+      limit: 200,
+      forbidden: DEFAULT_FORBIDDEN_WORDS_EN,
+      locale: "en",
+    });
+    const preset = getPreset("amazon");
+    const workbook = buildWorkbook(enProducts, preset, {
+      settings: {
+        currency: enSettings.currency,
+        rate: enSettings.rates[enSettings.currency],
+        marginRate: enSettings.marginRate,
+        feeRate: enSettings.feeRate,
+        baseShipping: enSettings.baseShipping,
+        useSheetShipping: enSettings.useSheetShipping,
+        rounding: enSettings.rounding,
+      },
+      roundingMode: enSettings.rounding,
+      sellCurrency: "USD",
+      locale: "en",
+      fileName: "supplier_sheet.csv",
+      generatedAt: new Date("2026-12-16T00:00:00Z"),
+    });
+    const buffer = workbookToBuffer(workbook);
+    const readBack = XLSX.read(buffer, { type: "array" });
+    assert.deepEqual(readBack.SheetNames, ["Products", "Cleanup report", "Read me"]);
+    const sheet = XLSX.utils.sheet_to_json<unknown[]>(readBack.Sheets["Products"], {
+      header: 1,
+    });
+    assert.deepEqual(sheet[0], preset.columns.map((column) => column.header));
+    assert.equal(sheet[0][0], "Title");
+    assert.equal(sheet.length, enProducts.length + 1);
+  });
+
+  await check("/api/optimize 는 locale=en 이면 영어로 응답한다", async () => {
+    delete process.env.GEMINI_API_KEY;
+    const response = await POST(
+      new Request("http://localhost/api/optimize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: [{ id: "1", title: "Wireless Earbuds Best Seller Free Shipping" }],
+          limit: 200,
+          forbidden: DEFAULT_FORBIDDEN_WORDS_EN,
+          locale: "en",
+        }),
+      })
+    );
+    const data = (await response.json()) as { mode: string; message?: string; results: { name: string }[] };
+    assert.equal(data.mode, "rule");
+    assert.ok(/^[\x00-\x7F]*$/.test(data.message ?? ""), data.message);
+    assert.ok(/Earbuds/.test(data.results[0].name), data.results[0].name);
+    assert.ok(!/best seller/i.test(data.results[0].name), data.results[0].name);
+  });
+
+  await check("영문 화면 파일에 한자·일본어가 없다", () => {
+    const forbidden = /[\u2E80-\u2EFF\u3005\u3006\u303B\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF66-\uFF9F]/;
+    const files = [
+      "src/app/en/page.tsx",
+      "src/app/en/layout.tsx",
+      "src/lib/copy.ts",
+      "src/lib/i18n.ts",
+      "src/lib/money.ts",
+      "src/lib/sample.ts",
+      "src/lib/presets.ts",
+    ].map((file) => resolve(process.cwd(), file));
+    const offenders: string[] = [];
+    for (const file of files) {
+      const text = readFileSync(file, "utf8");
+      text.split("\n").forEach((line, index) => {
+        if (!forbidden.test(line)) return;
+        // sample.ts 는 한국어 샘플(한국 화면)을 함께 갖고 있으므로, 영어 부분만 검사한다.
+        if (file.endsWith("sample.ts") && index < 190) return;
+        offenders.push(`${file}:${index + 1}`);
+      });
+    }
+    assert.deepEqual(offenders, []);
   });
 
   console.log(`\n완료: ${passed}개 검사 통과\n`);

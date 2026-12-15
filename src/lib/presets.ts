@@ -1,4 +1,10 @@
-export type PresetId = "smartstore" | "coupang" | "generic";
+export type PresetId =
+  | "smartstore"
+  | "coupang"
+  | "generic"
+  | "amazon"
+  | "shopify"
+  | "universal";
 
 export type ColumnKey =
   | "name"
@@ -35,6 +41,7 @@ export interface Preset {
   note: string;
 }
 
+/** 한국 마켓 양식 (한국어 화면) */
 export const PRESETS: Preset[] = [
   {
     id: "smartstore",
@@ -106,6 +113,90 @@ export const PRESETS: Preset[] = [
   },
 ];
 
+/** 글로벌 셀러용 마켓 업로드 양식 (영어 화면) */
+export const PRESETS_EN: Preset[] = [
+  {
+    id: "amazon",
+    name: "Amazon flat file style",
+    short: "Amazon",
+    description: "Title, price, quantity, main image, SKU and variation — the core listing fields",
+    nameLimit: 200,
+    columns: [
+      { header: "Title", key: "name", width: 60 },
+      { header: "Standard Price", key: "price", width: 14 },
+      { header: "Quantity", key: "stock", width: 10 },
+      { header: "Main Image URL", key: "image", width: 46 },
+      { header: "Product URL", key: "detailUrl", width: 40 },
+      { header: "Brand", key: "brand", width: 16 },
+      { header: "Recommended Category", key: "category", width: 24 },
+      { header: "Country of Origin", key: "origin", width: 16 },
+      { header: "Shipping", key: "shipping", width: 12 },
+      { header: "Fulfillment", key: "fixed", width: 14, fixed: "Merchant" },
+      { header: "Seller SKU", key: "code", width: 20 },
+      { header: "Variation", key: "option", width: 24 },
+    ],
+    note: "A marketplace flat file needs more than product data: category IDs, item type keywords, compliance and safety attributes are required by the seller portal. Use this sheet to get the product fields in order, then check it against the template version your account requires before uploading.",
+  },
+  {
+    id: "shopify",
+    name: "Shopify product CSV style",
+    short: "Shopify",
+    description: "Title, variant price, inventory, image source, vendor and option value",
+    nameLimit: 255,
+    columns: [
+      { header: "Title", key: "name", width: 60 },
+      { header: "Variant Price", key: "price", width: 14 },
+      { header: "Variant Inventory Qty", key: "stock", width: 16 },
+      { header: "Image Src", key: "image", width: 46 },
+      { header: "Product URL", key: "detailUrl", width: 40 },
+      { header: "Vendor", key: "brand", width: 16 },
+      { header: "Product Category", key: "category", width: 24 },
+      { header: "Country of Origin", key: "origin", width: 16 },
+      { header: "Shipping", key: "shipping", width: 12 },
+      { header: "Fulfillment", key: "fixed", width: 14, fixed: "manual" },
+      { header: "Variant SKU", key: "code", width: 20 },
+      { header: "Option1 Value", key: "option", width: 22 },
+    ],
+    note: "Shopify import wants one row per variant plus handle, option names and SEO fields. This sheet gives you the title, price, SKU and option columns in the order the importer expects; fill the handle column before importing.",
+  },
+  {
+    id: "universal",
+    name: "Universal sourcing sheet",
+    short: "Universal",
+    description: "Keeps cost, margin and price in one sheet for your own sourcing review",
+    nameLimit: 200,
+    columns: [
+      { header: "Title", key: "name", width: 60 },
+      { header: "Price", key: "price", width: 12 },
+      { header: "Cost", key: "costKRW", width: 12 },
+      { header: "Estimated Margin", key: "margin", width: 16 },
+      { header: "Margin %", key: "marginRate", width: 12 },
+      { header: "Stock", key: "stock", width: 10 },
+      { header: "Image URL", key: "image", width: 46 },
+      { header: "Product URL", key: "detailUrl", width: 40 },
+      { header: "Brand", key: "brand", width: 16 },
+      { header: "Category", key: "category", width: 22 },
+      { header: "Variant", key: "option", width: 22 },
+      { header: "Country of Origin", key: "origin", width: 16 },
+      { header: "Weight", key: "weight", width: 10 },
+      { header: "SKU", key: "code", width: 18 },
+    ],
+    note: "Use this when you sell on more than one marketplace. Price, cost and margin stay in one row, so the sheet doubles as a sourcing review.",
+  },
+];
+
+export function presetsFor(locale: "ko" | "en"): Preset[] {
+  return locale === "en" ? PRESETS_EN : PRESETS;
+}
+
+export function defaultPresetFor(locale: "ko" | "en"): PresetId {
+  return locale === "en" ? "amazon" : "smartstore";
+}
+
 export function getPreset(id: PresetId): Preset {
-  return PRESETS.find((preset) => preset.id === id) ?? PRESETS[0];
+  return (
+    PRESETS.find((preset) => preset.id === id) ??
+    PRESETS_EN.find((preset) => preset.id === id) ??
+    PRESETS[0]
+  );
 }

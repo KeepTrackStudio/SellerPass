@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
-import "./globals.css";
+import "../globals.css";
 
 // AdSense 승인 후 Vercel 환경변수 NEXT_PUBLIC_ADSENSE_CLIENT 에
 // "ca-pub-0000000000000000" 형태의 클라이언트 ID를 넣으면 광고 스크립트가 로드됩니다.
@@ -22,7 +22,10 @@ export const metadata: Metadata = {
     "마진 계산기",
     "SellerPass",
   ],
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    languages: { ko: "/", en: "/en", "x-default": "/" },
+  },
   robots: {
     index: true,
     follow: true,
@@ -34,6 +37,7 @@ export const metadata: Metadata = {
       "해외몰 상품 데이터를 스마트스토어·쿠팡 등록 양식으로. 컬럼 자동 매핑 · 상품명 정제 · 마진 반영 판매가 · 실제 xlsx 다운로드.",
     type: "website",
     locale: "ko_KR",
+    alternateLocale: ["en_US"],
   },
 };
 

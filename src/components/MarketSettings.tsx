@@ -1,14 +1,16 @@
 "use client";
 
+import { copy, fill } from "../lib/copy";
+import type { Locale } from "../lib/i18n";
+import { currencyLabel, formatMoney } from "../lib/money";
+import { presetsFor, type PresetId } from "../lib/presets";
+import { DEFAULT_RATES, DEFAULT_RATES_EN, roundingLabel } from "../lib/pricing";
 import {
   CURRENCIES,
-  CURRENCY_LABEL,
   type Currency,
   type PriceSettings,
   type RoundingMode,
 } from "../lib/types";
-import { ROUNDING_LABEL } from "../lib/pricing";
-import { PRESETS, type PresetId } from "../lib/presets";
 
 interface Props {
   presetId: PresetId;
@@ -19,9 +21,18 @@ interface Props {
   onForbiddenText: (value: string) => void;
   nameLimit: number;
   presetNote: string;
+  locale: Locale;
 }
 
-const ROUNDING_OPTIONS: RoundingMode[] = [
+const ROUNDING_OPTIONS_EN: RoundingMode[] = [
+  "none",
+  "floor10",
+  "round10",
+  "floor100",
+  "round100",
+];
+
+const ROUNDING_OPTIONS_KO: RoundingMode[] = [
   "none",
   "floor10",
   "floor100",
@@ -38,9 +49,20 @@ export default function MarketSettings({
   onForbiddenText,
   nameLimit,
   presetNote,
+  locale,
 }: Props) {
-  const update = (patch: Partial<PriceSettings>) =>
-    onSettings({ ...settings, ...patch });
+  const t = copy(locale).settings;
+  const presets = presetsFor(locale);
+  const sellCurrency: Currency = settings.sellCurrency ?? "KRW";
+  const roundingOptions = locale === "en" ? ROUNDING_OPTIONS_EN : ROUNDING_OPTIONS_KO;
+  const sellRates = locale === "en" ? DEFAULT_RATES_EN : DEFAULT_RATES;
+
+  const update = (patch: Partial<PriceSettings>) => onSettings({ ...settings, ...patch });
+
+  const changeSellCurrency = (next: Currency) => {
+    // 판매 통화를 바꾸면 기본 환율로 한 번 맞춰 준다 (사용자가 다시 고칠 수 있다).
+    update({ sellCurrency: next, rates: { ...sellRates } });
+  };
 
   return (
     <div className="panel p-4 sm:p-5">
@@ -48,11 +70,11 @@ export default function MarketSettings({
         <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-500/20 text-[11px] font-bold text-indigo-300">
           2
         </span>
-        <h2 className="text-sm font-bold text-slate-100">출력 양식 · 마진 설정</h2>
+        <h2 className="text-sm font-bold text-slate-100">{t.step}</h2>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-3">
-        {PRESETS.map((preset) => {
+        {presets.map((preset) => {
           const active = preset.id === presetId;
           return (
             <button
@@ -86,19 +108,17 @@ export default function MarketSettings({
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="label" htmlFor="currency">
-            원가 통화
+            {t.currency}
           </label>
           <select
             id="currency"
             className="field"
             value={settings.currency}
-            onChange={(event) =>
-              update({ currency: event.target.value as Currency })
-            }
+            onChange={(event) => update({ currency: event.target.value as Currency })}
           >
             {CURRENCIES.map((currency) => (
               <option key={currency} value={currency}>
-                {CURRENCY_LABEL[currency]}
+                {currencyLabel(currency, locale)}
               </option>
             ))}
           </select>
@@ -106,13 +126,13 @@ export default function MarketSettings({
 
         <div>
           <label className="label" htmlFor="rate">
-            환율 (1 {settings.currency} = ?원)
+            {fill(t.rate, { currency: settings.currency })}
           </label>
           <input
             id="rate"
             type="number"
             min={0}
-            step="0.01"
+            step="0.0001"
             className="field"
             value={settings.rates[settings.currency]}
             onChange={(event) =>
@@ -127,8 +147,26 @@ export default function MarketSettings({
         </div>
 
         <div>
+          <label className="label" htmlFor="sellCurrency">
+            {locale === "en" ? "Selling currency" : "판매 통화"}
+          </label>
+          <select
+            id="sellCurrency"
+            className="field"
+            value={sellCurrency}
+            onChange={(event) => changeSellCurrency(event.target.value as Currency)}
+          >
+            {CURRENCIES.map((currency) => (
+              <option key={currency} value={currency}>
+                {currencyLabel(currency, locale)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
           <label className="label" htmlFor="margin">
-            목표 마진율 (%)
+            {t.margin}
           </label>
           <input
             id="margin"
@@ -151,7 +189,7 @@ export default function MarketSettings({
 
         <div>
           <label className="label" htmlFor="fee">
-            마켓 수수료율 (%)
+            {t.fee}
           </label>
           <input
             id="fee"
@@ -174,13 +212,13 @@ export default function MarketSettings({
 
         <div>
           <label className="label" htmlFor="baseShipping">
-            기본 배송비 (원)
+            {t.baseShipping}
           </label>
           <input
             id="baseShipping"
             type="number"
             min={0}
-            step="100"
+            step={locale === "en" ? "0.1" : "100"}
             className="field"
             value={settings.baseShipping}
             onChange={(event) =>
@@ -191,58 +229,59 @@ export default function MarketSettings({
 
         <div>
           <label className="label" htmlFor="rounding">
-            판매가 반올림
+            {t.rounding}
           </label>
           <select
             id="rounding"
             className="field"
             value={settings.rounding}
-            onChange={(event) =>
-              update({ rounding: event.target.value as RoundingMode })
-            }
+            onChange={(event) => update({ rounding: event.target.value as RoundingMode })}
           >
-            {ROUNDING_OPTIONS.map((mode) => (
+            {roundingOptions.map((mode) => (
               <option key={mode} value={mode}>
-                {ROUNDING_LABEL[mode]}
+                {roundingLabel(mode, locale)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="sm:col-span-2">
-          <span className="label">배송비 계산</span>
+          <span className="label">{t.shippingCalc}</span>
           <label className="flex h-[38px] items-center gap-2 rounded-lg border border-white/10 bg-slate-950/60 px-3 text-xs text-slate-300">
             <input
               type="checkbox"
               className="h-3.5 w-3.5 accent-indigo-500"
               checked={settings.useSheetShipping}
-              onChange={(event) =>
-                update({ useSheetShipping: event.target.checked })
-              }
+              onChange={(event) => update({ useSheetShipping: event.target.checked })}
             />
-            파일의 상품별 배송비를 환율로 환산해 사용
+            {t.useSheetShipping}
           </label>
         </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
         <span>
-          상품명 제한:{" "}
-          <strong className="text-slate-200">{nameLimit}자</strong>
+          {t.nameLimit}{" "}
+          <strong className="text-slate-200">
+            {fill(t.nameLimitUnit, { n: nameLimit })}
+          </strong>
         </span>
+        <span>{t.formula}</span>
         <span>
-          판매가 = (원가 + 배송비) ÷ (1 − 수수료율 − 마진율), 원 단위 반올림
+          {locale === "en" ? "Shipping now" : "현재 배송비"}:{" "}
+          <strong className="text-slate-200">
+            {formatMoney(settings.baseShipping, locale, sellCurrency)}
+          </strong>
         </span>
       </div>
 
       <details className="mt-3 rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2">
         <summary className="cursor-pointer text-[11px] font-semibold text-slate-300">
-          금지어 목록 수정 ({forbiddenText.split(/[\n,]/).filter((w) => w.trim()).length}개)
+          {fill(t.forbiddenSummary, {
+            n: forbiddenText.split(/[\n,]/).filter((w) => w.trim()).length,
+          })}
         </summary>
-        <p className="mt-2 text-[11px] text-slate-500">
-          한 줄에 하나씩. 상품명에서 이 단어가 나오면 자동으로 지우고 경고 배지를
-          표시합니다. (과장·최상급·보장 표현은 마켓에서 문제가 됩니다.)
-        </p>
+        <p className="mt-2 text-[11px] text-slate-500">{t.forbiddenHelp}</p>
         <textarea
           className="field mt-2 h-28 font-mono text-[11px] leading-relaxed"
           value={forbiddenText}

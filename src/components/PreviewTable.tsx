@@ -1,22 +1,28 @@
 "use client";
 
-import { WARNING_COLOR, type Product } from "../lib/types";
+import { copy, fill } from "../lib/copy";
+import type { Locale } from "../lib/i18n";
+import { formatMoney, formatNumber } from "../lib/money";
+import { WARNING_COLOR, type Currency, type Product } from "../lib/types";
 
 interface Props {
   products: Product[];
   nameLimit: number;
+  locale: Locale;
+  sellCurrency: Currency;
 }
 
 const MAX_ROWS = 50;
-const won = new Intl.NumberFormat("ko-KR");
 
-function money(value: number | null): string {
+function money(value: number | null, locale: Locale, currency: Currency): string {
   if (value === null) return "-";
-  return won.format(value) + "원";
+  return formatMoney(value, locale, currency);
 }
 
-export default function PreviewTable({ products, nameLimit }: Props) {
+export default function PreviewTable({ products, nameLimit, locale, sellCurrency }: Props) {
+  const t = copy(locale).preview;
   const visible = products.slice(0, MAX_ROWS);
+  const numberLocale = locale === "ko" ? "ko-KR" : "en-US";
 
   return (
     <div className="panel overflow-hidden">
@@ -25,12 +31,12 @@ export default function PreviewTable({ products, nameLimit }: Props) {
           <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-500/20 text-[11px] font-bold text-indigo-300">
             5
           </span>
-          <h2 className="text-sm font-bold text-slate-100">변환 결과 미리보기</h2>
+          <h2 className="text-sm font-bold text-slate-100">{t.step}</h2>
         </div>
         <span className="text-[11px] text-slate-400">
           {products.length > MAX_ROWS
-            ? `상위 ${MAX_ROWS}행 표시 · 전체 ${products.length.toLocaleString("ko-KR")}행은 파일에 모두 담깁니다`
-            : `${products.length.toLocaleString("ko-KR")}행`}
+            ? fill(t.shown, { n: MAX_ROWS, total: formatNumber(products.length, locale) })
+            : fill(t.totalRows, { n: formatNumber(products.length, locale) })}
         </span>
       </div>
 
@@ -38,30 +44,28 @@ export default function PreviewTable({ products, nameLimit }: Props) {
         <table className="w-full min-w-[62rem] border-collapse text-left text-xs">
           <thead className="sticky top-0 z-10 bg-slate-900/95 backdrop-blur">
             <tr className="text-[10px] uppercase tracking-wide text-slate-400">
-              <th className="w-10 px-3 py-2 font-semibold">#</th>
-              <th className="px-3 py-2 font-semibold">최종 상품명 ({nameLimit}자)</th>
-              <th className="w-36 px-3 py-2 font-semibold">옵션</th>
-              <th className="w-24 px-3 py-2 text-right font-semibold">원가</th>
-              <th className="w-24 px-3 py-2 text-right font-semibold">배송비</th>
-              <th className="w-28 px-3 py-2 text-right font-semibold">판매가</th>
-              <th className="w-20 px-3 py-2 text-right font-semibold">마진율</th>
-              <th className="w-16 px-3 py-2 text-right font-semibold">재고</th>
-              <th className="w-56 px-3 py-2 font-semibold">정제 경고</th>
+              <th className="w-10 px-3 py-2 font-semibold">{t.no}</th>
+              <th className="px-3 py-2 font-semibold">{fill(t.name, { n: nameLimit })}</th>
+              <th className="w-36 px-3 py-2 font-semibold">{t.option}</th>
+              <th className="w-24 px-3 py-2 text-right font-semibold">{t.cost}</th>
+              <th className="w-24 px-3 py-2 text-right font-semibold">{t.shipping}</th>
+              <th className="w-28 px-3 py-2 text-right font-semibold">{t.price}</th>
+              <th className="w-20 px-3 py-2 text-right font-semibold">{t.margin}</th>
+              <th className="w-16 px-3 py-2 text-right font-semibold">{t.stock}</th>
+              <th className="w-56 px-3 py-2 font-semibold">{t.warnings}</th>
             </tr>
           </thead>
           <tbody>
             {visible.length === 0 && (
               <tr>
                 <td colSpan={9} className="px-4 py-10 text-center text-slate-500">
-                  파일을 올리면 변환 결과가 여기에 표시됩니다.
+                  {t.empty}
                 </td>
               </tr>
             )}
             {visible.map((product) => {
               const changed = product.name !== product.rawName;
-              const severe = product.warnings.some(
-                (warning) => warning.kind === "price"
-              );
+              const severe = product.warnings.some((warning) => warning.kind === "price");
               return (
                 <tr
                   key={product.no}
@@ -73,19 +77,17 @@ export default function PreviewTable({ products, nameLimit }: Props) {
                   <td className="max-w-[26rem] px-3 py-2.5">
                     <div className="flex items-start gap-1.5">
                       <span className="font-semibold leading-relaxed text-slate-100">
-                        {product.name || (
-                          <span className="text-rose-300">(상품명 없음)</span>
-                        )}
+                        {product.name || <span className="text-rose-300">{t.noName}</span>}
                       </span>
                       {product.optimized && (
                         <span className="mt-0.5 shrink-0 rounded bg-violet-500/20 px-1 py-0.5 text-[9px] font-bold text-violet-300">
-                          최적화
+                          {t.optimized}
                         </span>
                       )}
                     </div>
                     {changed && product.rawName && (
                       <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-500">
-                        원문: {product.rawName}
+                        {t.original} {product.rawName}
                       </p>
                     )}
                   </td>
@@ -94,20 +96,20 @@ export default function PreviewTable({ products, nameLimit }: Props) {
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-300">
                     {product.cost !== null
-                      ? `${product.cost.toLocaleString("ko-KR")} ${product.currency ?? ""}`
+                      ? `${product.cost.toLocaleString(numberLocale)} ${product.currency ?? ""}`
                       : "-"}
                     {product.costKRW !== null && (
                       <span className="block text-[10px] text-slate-500">
-                        {money(product.costKRW)}
+                        {money(product.costKRW, locale, sellCurrency)}
                       </span>
                     )}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-400">
-                    {money(product.shippingKRW)}
+                    {money(product.shippingKRW, locale, sellCurrency)}
                   </td>
                   <td className="px-3 py-2.5 text-right font-bold text-emerald-300">
                     {product.sellingPrice > 0
-                      ? money(product.sellingPrice)
+                      ? money(product.sellingPrice, locale, sellCurrency)
                       : "-"}
                   </td>
                   <td className="px-3 py-2.5 text-right text-slate-300">
@@ -115,13 +117,11 @@ export default function PreviewTable({ products, nameLimit }: Props) {
                       ? `${(product.marginRate * 100).toFixed(1)}%`
                       : "-"}
                   </td>
-                  <td className="px-3 py-2.5 text-right text-slate-400">
-                    {product.stock}
-                  </td>
+                  <td className="px-3 py-2.5 text-right text-slate-400">{product.stock}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-wrap gap-1">
                       {product.warnings.length === 0 && (
-                        <span className="text-[10px] text-slate-600">이상 없음</span>
+                        <span className="text-[10px] text-slate-600">{t.clean}</span>
                       )}
                       {product.warnings.map((warning, index) => (
                         <span

@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-import Workspace from "../components/Workspace";
-import SiteFooter from "../components/SiteFooter";
-import SiteHeader from "../components/SiteHeader";
-import { GUIDES } from "../lib/guides";
+import Workspace from "@/components/Workspace";
+import SiteFooter from "@/components/SiteFooter";
+import SiteHeader from "@/components/SiteHeader";
+import { GUIDES } from "@/lib/guides";
 
 const PAINS = [
   {

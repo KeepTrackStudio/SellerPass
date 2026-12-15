@@ -1,5 +1,6 @@
 import { lightClean, sanitizeProductName } from "./sanitize";
 import { computePricing, detectCurrency, parseAmount } from "./pricing";
+import type { Locale } from "./i18n";
 import type {
   Mapping,
   PriceSettings,
@@ -20,6 +21,8 @@ export interface BuildOptions {
   forbidden: string[];
   /** AI/규칙 엔진으로 다시 만든 상품명 (행 인덱스 → 이름) */
   overrides?: Record<number, string>;
+  /** 경고·기본값 문구 언어 */
+  locale?: Locale;
 }
 
 /**
@@ -43,6 +46,7 @@ export function buildProducts(
     const sanitized = sanitizeProductName(sourceName, {
       limit: options.limit,
       forbidden: options.forbidden,
+      locale: options.locale,
     });
 
     const warnings: RowWarning[] = [...sanitized.warnings];
@@ -58,6 +62,7 @@ export function buildProducts(
       currencyInValue: valueCurrency,
       sheetShipping,
       settings,
+      locale: options.locale,
     });
     warnings.push(...pricing.warnings);
 
@@ -65,7 +70,13 @@ export function buildProducts(
     const stockValue = Number.parseInt(stockRaw.replace(/[^\d-]/g, ""), 10);
     const stock = Number.isFinite(stockValue) && stockValue >= 0 ? stockValue : 100;
     if (!Number.isFinite(stockValue)) {
-      warnings.push({ kind: "missing", label: "재고 미입력 → 100으로 채움" });
+      warnings.push({
+        kind: "missing",
+        label:
+          options.locale === "en"
+            ? "No stock value — filled with 100"
+            : "재고 미입력 → 100으로 채움",
+      });
     }
 
     return {
@@ -132,7 +143,7 @@ export function summarize(products: Product[]): Summary {
     flagged,
     byKind,
     totalCostKRW,
-    avgPrice: products.length ? Math.round(priceSum / products.length) : 0,
+    avgPrice: products.length ? Math.round((priceSum / products.length) * 100) / 100 : 0,
     avgMarginRate: products.length ? marginSum / products.length : 0,
   };
 }

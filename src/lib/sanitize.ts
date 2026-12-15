@@ -1,4 +1,5 @@
 import type { RowWarning } from "./types";
+import type { Locale } from "./i18n";
 
 /**
  * 자주 걸리는 마켓 금지·과장 표현. 사용자가 UI에서 수정할 수 있다.
@@ -46,6 +47,56 @@ export const DEFAULT_FORBIDDEN_WORDS = [
   "hot sale",
 ];
 
+/**
+ * 영어권 마켓(아마존·쇼피파이·이베이 등)에서 반려·노출 제한 사유가 되는 표현.
+ * 영어 화면의 기본 금지어 목록이다.
+ */
+export const DEFAULT_FORBIDDEN_WORDS_EN = [
+  "best seller",
+  "bestseller",
+  "best-selling",
+  "free shipping",
+  "free delivery",
+  "hot sale",
+  "sale",
+  "discount",
+  "clearance",
+  "limited time",
+  "limited stock",
+  "while stocks last",
+  "selling fast",
+  "top rated",
+  "#1",
+  "number one",
+  "world's best",
+  "guaranteed",
+  "guarantee",
+  "100%",
+  "risk free",
+  "money back",
+  "cheapest",
+  "lowest price",
+  "genuine",
+  "authentic",
+  "official",
+  "original",
+  "premium quality",
+  "high quality",
+  "eco-friendly",
+  "non-toxic",
+  "fda approved",
+  "antibacterial",
+  "anti-bacterial",
+  "cure",
+  "miracle",
+  "wholesale",
+  "dropship",
+];
+
+export function forbiddenDefaults(locale: Locale): string[] {
+  return locale === "en" ? DEFAULT_FORBIDDEN_WORDS_EN : DEFAULT_FORBIDDEN_WORDS;
+}
+
 export function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -63,8 +114,9 @@ export interface SanitizeResult {
 
 export function sanitizeProductName(
   raw: string,
-  opts: { limit: number; forbidden: string[] }
+  opts: { limit: number; forbidden: string[]; locale?: Locale }
 ): SanitizeResult {
+  const locale: Locale = opts.locale ?? "ko";
   const warnings: RowWarning[] = [];
   const original = (raw ?? "").toString();
 
@@ -80,7 +132,10 @@ export function sanitizeProductName(
   if (specialCount > 0) {
     warnings.push({
       kind: "special",
-      label: `특수문자·이모지 ${specialCount}자 제거`,
+      label:
+        locale === "en"
+          ? `Removed ${specialCount} symbol(s)`
+          : `특수문자·이모지 ${specialCount}자 제거`,
     });
   }
 
@@ -98,7 +153,10 @@ export function sanitizeProductName(
   if (hit.length > 0) {
     warnings.push({
       kind: "forbidden",
-      label: `금지어 ${hit.length}개 제거`,
+      label:
+        locale === "en"
+          ? `Removed ${hit.length} banned phrase(s)`
+          : `금지어 ${hit.length}개 제거`,
       detail: hit.join(", "),
     });
   }
@@ -110,7 +168,10 @@ export function sanitizeProductName(
     /[\t\n\r\u00a0\u3000]| {2,}/.test(beforeSpace) ||
     beforeSpace !== beforeSpace.trim()
   ) {
-    warnings.push({ kind: "space", label: "과다 공백 정리" });
+    warnings.push({
+      kind: "space",
+      label: locale === "en" ? "Normalised spacing" : "과다 공백 정리",
+    });
   }
 
   // 5) 붙어 있는 중복 단어 정리
@@ -121,7 +182,10 @@ export function sanitizeProductName(
   if (deduped.length !== tokens.length) {
     warnings.push({
       kind: "duplicate",
-      label: `중복 단어 ${tokens.length - deduped.length}개 정리`,
+      label:
+        locale === "en"
+          ? `Removed ${tokens.length - deduped.length} repeated word(s)`
+          : `중복 단어 ${tokens.length - deduped.length}개 정리`,
     });
     value = deduped.join(" ");
   }
@@ -146,12 +210,18 @@ export function sanitizeProductName(
       .trim();
     warnings.push({
       kind: "length",
-      label: `${opts.limit}자 초과분 잘라냄`,
+      label:
+        locale === "en"
+          ? `Trimmed to ${opts.limit} characters`
+          : `${opts.limit}자 초과분 잘라냄`,
     });
   }
 
   if (!value) {
-    warnings.push({ kind: "missing", label: "상품명이 비어 있음" });
+    warnings.push({
+      kind: "missing",
+      label: locale === "en" ? "Title is empty" : "상품명이 비어 있음",
+    });
   }
 
   return { value, warnings };

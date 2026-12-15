@@ -46,7 +46,7 @@ export interface FieldMeta {
   required?: boolean;
 }
 
-export const FIELDS: FieldMeta[] = [
+export const FIELDS_KO: FieldMeta[] = [
   { key: "name", label: "상품명", hint: "해외몰 원문 상품명 (정제·번역 대상)", required: true },
   { key: "price", label: "원가/공급가", hint: "해외몰 판매가 또는 도매가 (통화 자동 인식)", required: true },
   { key: "shipping", label: "상품별 배송비", hint: "국제배송비가 열에 있으면 매핑 (없으면 기본 배송비 사용)" },
@@ -60,6 +60,29 @@ export const FIELDS: FieldMeta[] = [
   { key: "origin", label: "원산지", hint: "미입력 시 중국으로 채웁니다" },
   { key: "weight", label: "무게", hint: "" },
 ];
+
+/** 영어 화면에서 쓰는 표준 필드 이름 */
+export const FIELDS_EN: FieldMeta[] = [
+  { key: "name", label: "Title", hint: "Supplier title (gets cleaned and shortened)", required: true },
+  { key: "price", label: "Cost / supply price", hint: "Supplier or wholesale price (currency is detected)", required: true },
+  { key: "shipping", label: "Item shipping", hint: "Map an international shipping column, or use the default shipping" },
+  { key: "option", label: "Variant / option", hint: "Colour, size, volume" },
+  { key: "image", label: "Main image URL", hint: "http(s) image address" },
+  { key: "detailUrl", label: "Product URL", hint: "Original supplier product page" },
+  { key: "brand", label: "Brand", hint: "" },
+  { key: "category", label: "Category", hint: "" },
+  { key: "stock", label: "Stock", hint: "Filled with 100 when empty" },
+  { key: "code", label: "Seller SKU", hint: "SKU or item number" },
+  { key: "origin", label: "Country of origin", hint: "Filled with CN when empty" },
+  { key: "weight", label: "Weight", hint: "" },
+];
+
+export const FIELDS = FIELDS_KO;
+
+/** 화면 언어에 맞는 표준 필드 목록 */
+export function fieldsFor(locale: "ko" | "en"): FieldMeta[] {
+  return locale === "en" ? FIELDS_EN : FIELDS_KO;
+}
 
 /** 표준 필드 → 원본 파일 컬럼 인덱스. null/undefined 는 미매핑 */
 export type Mapping = Partial<Record<CanonicalKey, number | null>>;
@@ -94,8 +117,13 @@ export type RoundingMode = "none" | "floor10" | "floor100" | "round10" | "round1
 export interface PriceSettings {
   /** 원가 통화 (값에서 통화를 못 찾았을 때 사용) */
   currency: Currency;
-  /** 통화별 환율: 1 단위당 원 */
+  /**
+   * 환율: 원가 통화 1 단위당 판매 통화 값.
+   * 한국 화면은 판매 통화가 KRW 라서 "1 CNY = 195원" 처럼 읽힌다.
+   */
   rates: Record<Currency, number>;
+  /** 판매(표시) 통화. 없으면 KRW (한국 마켓). */
+  sellCurrency?: Currency;
   /** 목표 마진율 (0.3 = 30%) */
   marginRate: number;
   /** 마켓 수수료율 (0.1 = 10%) */

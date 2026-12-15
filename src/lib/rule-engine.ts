@@ -1,4 +1,4 @@
-import { sanitizeProductName } from "./sanitize";
+import { escapeRegExp, sanitizeProductName } from "./sanitize";
 import type { RowWarning } from "./types";
 
 /**
@@ -353,4 +353,58 @@ export function optimizeByRules(
 
   const sanitized = sanitizeProductName(text, opts);
   return { name: sanitized.value, replaced, warnings: sanitized.warnings };
+}
+
+/**
+ * 영어권 마켓용 제목 정리.
+ * 번역 사전을 쓰지 않고, 판매용 수식어만 지운 뒤 금지어·기호·길이를 정리한다.
+ * (공급처 제목을 그대로 살리면서 마켓 규칙에 맞게 다듬는 것이 목적이다.)
+ */
+export function optimizeByRulesEn(
+  title: string,
+  opts: { limit: number; forbidden: string[] }
+): RuleOptimizeResult {
+  let text = (title ?? "").toString().normalize("NFKC");
+  let replaced = 0;
+
+  // 도매·판매용 수식어는 지운다. (금지어 목록에 없어도 항상 빼는 표현)
+  const marketing = [
+    "best seller",
+    "bestseller",
+    "hot sale",
+    "free shipping",
+    "free delivery",
+    "limited time offer",
+    "limited time",
+    "while stocks last",
+    "top rated",
+    "new arrival",
+    "high quality",
+    "premium quality",
+    "wholesale price",
+    "factory direct",
+    "oem",
+    "odm",
+    "dropshipping",
+  ];
+
+  for (const phrase of marketing) {
+    const re = new RegExp(`\\b${escapeRegExp(phrase)}\\b`, "gi");
+    text = text.replace(re, () => {
+      replaced += 1;
+      return " ";
+    });
+  }
+
+  const sanitized = sanitizeProductName(text, { ...opts, locale: "en" });
+  return { name: sanitized.value, replaced, warnings: sanitized.warnings };
+}
+
+/** 화면 언어에 맞는 규칙 엔진 */
+export function optimizeByRulesFor(
+  title: string,
+  opts: { limit: number; forbidden: string[] },
+  locale: "ko" | "en"
+): RuleOptimizeResult {
+  return locale === "en" ? optimizeByRulesEn(title, opts) : optimizeByRules(title, opts);
 }

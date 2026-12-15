@@ -4,6 +4,7 @@ import type {
   RoundingMode,
   RowWarning,
 } from "./types";
+import type { Locale } from "./i18n";
 
 /** 값 안에 들어 있는 통화 표기를 읽는다. (¥는 기본적으로 위안, 円/JPY 표기가 있으면 엔) */
 export function detectCurrency(raw: string): Currency | null {
@@ -31,20 +32,35 @@ export function parseAmount(raw: string | number | null | undefined): number | n
   return Number.isFinite(value) ? value : null;
 }
 
-export function applyRounding(value: number, mode: RoundingMode): number {
+/**
+ * 반올림 단위. 원·엔은 1 단위, 달러·유로는 소수 2자리(센트)를 1 단위로 본다.
+ * (scale 100 이면 "100원 미만 절사"가 "1달러 미만 절사"로 읽힌다.)
+ */
+export function roundingScale(currency: Currency): number {
+  return currency === "KRW" || currency === "JPY" ? 1 : 100;
+}
+
+export function applyRounding(value: number, mode: RoundingMode, scale = 1): number {
+  const scaled = value * scale;
+  let rounded: number;
   switch (mode) {
     case "floor10":
-      return Math.floor(value / 10) * 10;
+      rounded = Math.floor(scaled / 10) * 10;
+      break;
     case "floor100":
-      return Math.floor(value / 100) * 100;
+      rounded = Math.floor(scaled / 100) * 100;
+      break;
     case "round10":
-      return Math.round(value / 10) * 10;
+      rounded = Math.round(scaled / 10) * 10;
+      break;
     case "round100":
-      return Math.round(value / 100) * 100;
+      rounded = Math.round(scaled / 100) * 100;
+      break;
     case "none":
     default:
-      return Math.round(value);
+      rounded = Math.round(scaled);
   }
+  return rounded / scale;
 }
 
 export const ROUNDING_LABEL: Record<RoundingMode, string> = {
@@ -55,16 +71,32 @@ export const ROUNDING_LABEL: Record<RoundingMode, string> = {
   round100: "100원 단위 반올림",
 };
 
+/** 영어 화면의 반올림 이름 (달러·유로처럼 소수 단위 통화 기준) */
+export const ROUNDING_LABEL_EN: Record<RoundingMode, string> = {
+  none: "No rounding (keep cents)",
+  floor10: "Round down to 0.10",
+  floor100: "Round down to whole",
+  round10: "Nearest 0.10",
+  round100: "Nearest whole",
+};
+
+export function roundingLabel(mode: RoundingMode, locale: Locale): string {
+  return locale === "en" ? ROUNDING_LABEL_EN[mode] : ROUNDING_LABEL[mode];
+}
+
 export interface PricingInput {
   cost: number | null;
   /** 값 안에서 감지한 통화. 없으면 settings.currency 사용 */
   currencyInValue: Currency | null;
-  /** 원본 열의 상품별 배송비(원 통화) */
+  /** 원본 열의 상품별 배송비(원가 통화) */
   sheetShipping: number | null;
   settings: PriceSettings;
+  /** 경고 문구 언어 */
+  locale?: Locale;
 }
 
 export interface PricingOutput {
+  /** 판매 통화로 환산한 원가 */
   costKRW: number | null;
   currency: Currency | null;
   shippingKRW: number;
@@ -80,22 +112,31 @@ export interface PricingOutput {
  */
 export function computePricing(input: PricingInput): PricingOutput {
   const { settings } = input;
+  const locale: Locale = input.locale ?? "ko";
   const warnings: RowWarning[] = [];
   const currency = input.currencyInValue ?? settings.currency;
   const rate = Number.isFinite(settings.rates[currency])
     ? settings.rates[currency]
     : 1;
+  const scale = roundingScale(settings.sellCurrency ?? "KRW");
+  const round = (value: number) => Math.round(value * scale) / scale;
 
   const feeRate = Math.min(Math.max(settings.feeRate, 0), 0.95);
   const marginRate = Math.min(Math.max(settings.marginRate, 0), 0.95);
 
-  let shippingKRW = Math.max(0, Math.round(settings.baseShipping || 0));
+  let shippingKRW = Math.max(0, round(settings.baseShipping || 0));
   if (settings.useSheetShipping && input.sheetShipping !== null) {
-    shippingKRW = Math.max(0, Math.round(input.sheetShipping * rate));
+    shippingKRW = Math.max(0, round(input.sheetShipping * rate));
   }
 
   if (input.cost === null || input.cost <= 0) {
-    warnings.push({ kind: "price", label: "원가를 읽지 못해 판매가 0원" });
+    warnings.push({
+      kind: "price",
+      label:
+        locale === "en"
+          ? "Cost could not be read — price left at 0"
+          : "원가를 읽지 못해 판매가 0원",
+    });
     return {
       costKRW: null,
       currency,
@@ -107,12 +148,15 @@ export function computePricing(input: PricingInput): PricingOutput {
     };
   }
 
-  const costKRW = Math.round(input.cost * rate);
+  const costKRW = round(input.cost * rate);
   const denominator = 1 - feeRate - marginRate;
   if (denominator <= 0.05) {
     warnings.push({
       kind: "price",
-      label: "수수료율+마진율이 100%에 가까워 판매가를 계산할 수 없음",
+      label:
+        locale === "en"
+          ? "Fee plus margin leaves no room for a price"
+          : "수수료율+마진율이 100%에 가까워 판매가를 계산할 수 없음",
     });
     return {
       costKRW,
@@ -128,9 +172,9 @@ export function computePricing(input: PricingInput): PricingOutput {
   const base = costKRW + shippingKRW;
   const sellingPrice = Math.max(
     0,
-    applyRounding(base / denominator, settings.rounding)
+    applyRounding(base / denominator, settings.rounding, scale)
   );
-  const marginKRW = Math.round(sellingPrice * (1 - feeRate) - base);
+  const marginKRW = round(sellingPrice * (1 - feeRate) - base);
   const realized = sellingPrice > 0 ? marginKRW / sellingPrice : 0;
 
   return {
@@ -150,4 +194,16 @@ export const DEFAULT_RATES: Record<Currency, number> = {
   JPY: 9.4,
   EUR: 1520,
   KRW: 1,
+};
+
+/**
+ * 영어 화면 기본 환율 — 판매 통화를 USD 로 두고, 원가 통화 1 단위가 몇 달러인지.
+ * 사용자가 언제든 고칠 수 있는 참고 값이다.
+ */
+export const DEFAULT_RATES_EN: Record<Currency, number> = {
+  CNY: 0.14,
+  USD: 1,
+  JPY: 0.0067,
+  EUR: 1.08,
+  KRW: 0.00072,
 };

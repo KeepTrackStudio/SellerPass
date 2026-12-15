@@ -1,7 +1,7 @@
 import type { SourceTable } from "./types";
 
 /**
- * "샘플 데이터로 바로 체험하기" 버튼이 쓰는 예시.
+ * "샘플 데이터로 바로 체험하기" 버튼이 쓰는 예시 (한국어 화면).
  * 실제 해외몰 수집 파일처럼 영문·한글 상품명, 통화 표기, 이모지·과장 문구가 섞여 있다.
  */
 export const SAMPLE_HEADERS = [
@@ -146,12 +146,162 @@ export const SAMPLE_TABLE: SourceTable = {
   ],
 };
 
+/**
+ * 영어 화면용 샘플: 알리바바·1688 같은 도매처에서 내려받은 공급 시트를 흉내 낸다.
+ * 과장 문구·이모지·긴 제목·ALL CAPS 가 섞여 있어 정리 기능을 그대로 체험할 수 있다.
+ */
+export const SAMPLE_HEADERS_EN = [
+  "Product Title",
+  "Cost (USD)",
+  "Shipping (USD)",
+  "Variant",
+  "Image URL",
+  "Supplier URL",
+  "Brand",
+  "Category",
+  "Stock",
+  "SKU",
+];
+
+export const SAMPLE_TABLE_EN: SourceTable = {
+  headers: SAMPLE_HEADERS_EN,
+  fileName: "sample_supplier_sheet_10items.csv",
+  sheetName: "Products",
+  sheetNames: ["Products"],
+  rows: [
+    [
+      "Wireless Bluetooth Earbuds Noise Cancelling Sport Waterproof (White/Black) - Best Seller!",
+      "$18.40",
+      "2.10",
+      "White / Black",
+      "https://cdn.example.com/img/earbuds-01.jpg",
+      "https://www.alibaba.com/product-detail/1005001.html",
+      "SanKing",
+      "Audio",
+      "350",
+      "SK-EB-01",
+    ],
+    [
+      "100% Genuine Replacement Air Filter for Robot Vacuum Cleaner Free Shipping!!!",
+      "$6.20",
+      "1.80",
+      "3 pack",
+      "https://cdn.example.com/img/air-filter.jpg",
+      "https://www.alibaba.com/product-detail/1005002.html",
+      "HomeLab",
+      "Vacuum parts",
+      "480",
+      "HL-AF-3PK",
+    ],
+    [
+      "304 Stainless Steel Insulated Tumbler 500ml Portable Car Bottle With Straw And Lid Leak Proof Double Wall Vacuum Flask For Travel Office Gym Outdoor Camping Gift Idea",
+      "$8.90",
+      "2.40",
+      "500ml / Silver",
+      "https://cdn.example.com/img/tumbler-500.jpg",
+      "https://www.alibaba.com/product-detail/1005003.html",
+      "HOMEIN",
+      "Drinkware",
+      "120",
+      "HI-TB-500",
+    ],
+    [
+      "★ Women's Oversized Hoodie Sweatshirt Fleece Lined Winter Warm Pullover",
+      "$12.75",
+      "3.60",
+      "S/M/L / Grey",
+      "https://cdn.example.com/img/hoodie-oversize.jpg",
+      "https://www.alibaba.com/product-detail/1005006.html",
+      "",
+      "Apparel",
+      "80",
+      "AE-HD-101",
+    ],
+    [
+      "Multifunctional Kitchen Vegetable Slicer Chopper Hot Sale Limited Time Offer",
+      "$4.60",
+      "1.20",
+      "Green",
+      "https://cdn.example.com/img/slicer-green.jpg",
+      "https://www.alibaba.com/product-detail/1005005.html",
+      "",
+      "Kitchen tools",
+      "210",
+      "AE-SL-009",
+    ],
+    [
+      "USB-C to USB-A Cable 3ft (2-Pack) Fast Charging Braided Nylon",
+      "$2.35",
+      "$0",
+      "3ft / Black / 2 pack",
+      "https://cdn.example.com/img/usb-c-cable.jpg",
+      "https://www.alibaba.com/product-detail/1005007.html",
+      "LinkPro",
+      "Cables",
+      "500",
+      "LP-UC-3FT",
+    ],
+    [
+      "Kids Dinosaur Flannel Pajama Set Winter Warm Homewear Cozy Soft Breathable Lightweight Sleepwear Gift Idea Best Seller 100% Guaranteed Official Store",
+      "$9.80",
+      "2.90",
+      "100/110/120/130",
+      "https://cdn.example.com/img/kids-pajama.jpg",
+      "https://www.alibaba.com/product-detail/1005004.html",
+      "",
+      "Kids apparel",
+      "60",
+      "AE-PJ-777",
+    ],
+    [
+      "Portable Neck Fan 4000mAh Rechargeable Bladeless Quiet Air Cooler",
+      "$13.50",
+      "3.10",
+      "White",
+      "https://cdn.example.com/img/neck-fan.jpg",
+      "https://www.alibaba.com/product-detail/1005008.html",
+      "CoolBreeze",
+      "Small appliances",
+      "150",
+      "AE-NF-400",
+    ],
+    [
+      "Amino Acid Gentle Facial Cleanser Sensitive Skin Moisturizing Foam 100g",
+      "¥28.00",
+      "¥6.00",
+      "100g",
+      "https://cdn.example.com/img/face-wash.jpg",
+      "https://www.alibaba.com/product-detail/1005009.html",
+      "",
+      "Skincare",
+      "90",
+      "CN-FW-100",
+    ],
+    [
+      "Large Capacity Foldable Storage Box  Home Organizer  Lid Included",
+      "$5.90",
+      "2.20",
+      "60L / Beige",
+      "https://cdn.example.com/img/storage-box.jpg",
+      "",
+      "",
+      "Storage",
+      "",
+      "AE-SB-60",
+    ],
+  ],
+};
+
+export function sampleTable(locale: "ko" | "en"): SourceTable {
+  return locale === "en" ? SAMPLE_TABLE_EN : SAMPLE_TABLE;
+}
+
 /** 샘플을 CSV 문자열로도 쓸 수 있게 (테스트·복사용) */
-export function sampleAsCsv(): string {
+export function sampleAsCsv(table: SourceTable = SAMPLE_TABLE): string {
   const esc = (value: string) =>
     /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
   return [
-    SAMPLE_HEADERS.map(esc).join(","),
-    ...SAMPLE_TABLE.rows.map((row) => row.map(esc).join(",")),
+    table.headers.map(esc).join(","),
+    ...table.rows.map((row) => row.map(esc).join(",")),
   ].join("\r\n");
 }

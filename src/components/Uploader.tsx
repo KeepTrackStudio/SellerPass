@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { copy } from "../lib/copy";
+import type { Locale } from "../lib/i18n";
 import type { SourceTable } from "../lib/types";
 
 interface UploaderProps {
@@ -8,6 +10,7 @@ interface UploaderProps {
   file: File | null;
   busy: boolean;
   error: string | null;
+  locale: Locale;
   onFile: (file: File) => void;
   onSheet: (sheetName: string) => void;
   onSample: () => void;
@@ -19,11 +22,14 @@ export default function Uploader({
   file,
   busy,
   error,
+  locale,
   onFile,
   onSheet,
   onSample,
   onReset,
 }: UploaderProps) {
+  const t = copy(locale).uploader;
+  const numberLocale = locale === "ko" ? "ko-KR" : "en-US";
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -39,7 +45,7 @@ export default function Uploader({
           <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-500/20 text-[11px] font-bold text-indigo-300">
             1
           </span>
-          <h2 className="text-sm font-bold text-slate-100">상품 파일 올리기</h2>
+          <h2 className="text-sm font-bold text-slate-100">{t.step}</h2>
         </div>
         {table && (
           <button
@@ -47,7 +53,7 @@ export default function Uploader({
             onClick={onReset}
             className="rounded-md px-2 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
           >
-            다른 파일 올리기
+            {t.reset}
           </button>
         )}
       </div>
@@ -79,16 +85,11 @@ export default function Uploader({
           <span className="text-2xl" aria-hidden>
             📄
           </span>
-          <p className="text-sm font-semibold text-slate-100">
-            CSV · XLSX · XLS 파일을 여기에 떨어뜨리세요
-          </p>
-          <p className="text-[11px] text-slate-400">
-            해외몰 수집 파일, 도매처 상품 리스트, 직접 만든 시트 모두 됩니다 · 파일은 서버에
-            저장되지 않습니다
-          </p>
+          <p className="text-sm font-semibold text-slate-100">{t.drop}</p>
+          <p className="text-[11px] text-slate-400">{t.dropHint}</p>
           <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
             <span className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-100">
-              파일 선택
+              {t.choose}
             </span>
             <button
               type="button"
@@ -98,7 +99,7 @@ export default function Uploader({
               }}
               className="rounded-lg bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/30 transition hover:bg-emerald-500/25"
             >
-              샘플 데이터로 바로 체험하기 →
+              {t.sample}
             </button>
           </div>
         </div>
@@ -107,17 +108,20 @@ export default function Uploader({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-100">
-                {table.fileName ?? "불러온 데이터"}
+                {table.fileName ?? t.loaded}
               </p>
               <p className="text-[11px] text-slate-400">
-                {table.rows.length.toLocaleString("ko-KR")}행 × {table.headers.length}열
-                {table.sheetName ? ` · 시트 “${table.sheetName}”` : ""}
-                {file ? ` · ${Math.max(1, Math.round(file.size / 1024))}KB` : " · 샘플"}
+                {table.rows.length.toLocaleString(numberLocale)} {t.rows} × {table.headers.length}{" "}
+                {t.cols}
+                {table.sheetName ? ` · ${t.sheet} “${table.sheetName}”` : ""}
+                {file
+                  ? ` · ${Math.max(1, Math.round(file.size / 1024))}KB`
+                  : ` · ${t.sampleTag}`}
               </p>
             </div>
             {table.sheetNames && table.sheetNames.length > 1 && (
               <label className="flex items-center gap-2 text-[11px] text-slate-400">
-                시트
+                {t.sheet}
                 <select
                   className="field w-auto py-1 text-xs"
                   value={table.sheetName ?? table.sheetNames[0]}
@@ -150,7 +154,7 @@ export default function Uploader({
         </div>
       )}
 
-      {busy && <p className="mt-2 text-xs text-indigo-300">파일을 읽는 중…</p>}
+      {busy && <p className="mt-2 text-xs text-indigo-300">{t.busy}</p>}
       {error && (
         <p className="mt-2 rounded-lg bg-rose-500/10 px-3 py-2 text-xs text-rose-300 ring-1 ring-rose-500/30">
           {error}

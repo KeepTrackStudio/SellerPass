@@ -1,12 +1,15 @@
 "use client";
 
-import { FIELDS, type CanonicalKey, type Mapping } from "../lib/types";
+import { copy, fill } from "../lib/copy";
+import type { Locale } from "../lib/i18n";
+import { fieldsFor, type CanonicalKey, type Mapping } from "../lib/types";
 
 interface Props {
   headers: string[];
   mapping: Mapping;
   scores: Partial<Record<CanonicalKey, number>>;
   missing: CanonicalKey[];
+  locale: Locale;
   onChange: (key: CanonicalKey, index: number | null) => void;
   onAuto: () => void;
 }
@@ -16,10 +19,13 @@ export default function MappingPanel({
   mapping,
   scores,
   missing,
+  locale,
   onChange,
   onAuto,
 }: Props) {
-  const mappedCount = FIELDS.filter(
+  const t = copy(locale).mapping;
+  const fields = fieldsFor(locale);
+  const mappedCount = fields.filter(
     (field) => typeof mapping[field.key] === "number"
   ).length;
 
@@ -30,9 +36,9 @@ export default function MappingPanel({
           <span className="grid h-6 w-6 place-items-center rounded-full bg-indigo-500/20 text-[11px] font-bold text-indigo-300">
             3
           </span>
-          <h2 className="text-sm font-bold text-slate-100">컬럼 매핑</h2>
+          <h2 className="text-sm font-bold text-slate-100">{t.step}</h2>
           <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
-            {mappedCount}/{FIELDS.length} 자동 인식
+            {fill(t.autoCount, { mapped: mappedCount, total: fields.length })}
           </span>
         </div>
         <button
@@ -40,12 +46,12 @@ export default function MappingPanel({
           onClick={onAuto}
           className="rounded-lg border border-white/15 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:bg-white/5"
         >
-          자동 매핑 다시 실행
+          {t.reRun}
         </button>
       </div>
 
       <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-        {FIELDS.map((field) => {
+        {fields.map((field) => {
           const index = mapping[field.key];
           const isMapped = typeof index === "number";
           const isMissing = missing.includes(field.key);
@@ -59,7 +65,7 @@ export default function MappingPanel({
                 </label>
                 {isMapped && score >= 40 && (
                   <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">
-                    자동
+                    {t.auto}
                   </span>
                 )}
               </div>
@@ -74,17 +80,15 @@ export default function MappingPanel({
                   )
                 }
               >
-                <option value="">— 사용 안 함 —</option>
+                <option value="">{t.none}</option>
                 {headers.map((header, headerIndex) => (
                   <option key={`${header}-${headerIndex}`} value={headerIndex}>
-                    {headerIndex + 1}. {header || `컬럼${headerIndex + 1}`}
+                    {headerIndex + 1}. {header || fill(t.column, { n: headerIndex + 1 })}
                   </option>
                 ))}
               </select>
               {field.hint && (
-                <p className="mt-0.5 text-[10px] leading-snug text-slate-500">
-                  {field.hint}
-                </p>
+                <p className="mt-0.5 text-[10px] leading-snug text-slate-500">{field.hint}</p>
               )}
             </div>
           );

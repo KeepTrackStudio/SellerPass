@@ -50,6 +50,30 @@ interface GeminiPayload {
   items: { id: string; name: string }[];
 }
 
+const SYSTEM_PROMPT_EN = `You write product titles for global marketplaces (Amazon, Shopify, eBay, Etsy).
+You are given supplier titles and variant names from wholesale sites and asked to turn them into clean listing titles that can be published as they are.
+
+Rules:
+1. Keep the supplier title in English. Keep brand names, model numbers, units and sizes exactly as given (for example Apple, USB-C, 500ml, 2-pack).
+2. Put the words buyers actually search for first (product type, material, capacity, colour, target user).
+3. Always remove: superlatives and claims (best seller, No.1, 100%, guaranteed, genuine, official, premium quality, hot sale, free shipping, limited time), emojis and decorative symbols (stars, brackets, exclamation marks), wholesale wording (OEM, ODM, factory direct, dropship), and ALL-CAPS shouting.
+4. When variant names are supplied, append colour/size/capacity naturally after the title.
+5. The title must not exceed {limit} characters including spaces.
+6. Do not repeat words and do not invent features that are not in the input.
+7. Never mix in Korean, Chinese or Japanese characters: the output is English only.
+
+Output one JSON object only: {"items":[{"id":"<input id>","name":"<listing title>"}]}`;
+
+function systemPrompt(locale: "ko" | "en", limit: number, forbidden: string[]): string {
+  const forbiddenNote = forbidden.length
+    ? locale === "en"
+      ? `\nNever include these phrases: ${forbidden.slice(0, 40).join(", ")}`
+      : `\n특히 다음 단어는 절대 포함하지 마세요: ${forbidden.slice(0, 40).join(", ")}`
+    : "";
+  const base = locale === "en" ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT;
+  return base.replace("{limit}", String(limit)) + forbiddenNote;
+}
+
 function extractJson(text: string): GeminiPayload | null {
   const trimmed = text.trim();
   const candidates = [trimmed];
@@ -69,21 +93,17 @@ function extractJson(text: string): GeminiPayload | null {
 
 async function callOnceWithModel(
   batch: OptimizeItem[],
-  opts: { limit: number; forbidden: string[] },
+  opts: { limit: number; forbidden: string[]; locale?: "ko" | "en" },
   model: string
 ): Promise<Map<string, string>> {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
-  const forbiddenNote = opts.forbidden.length
-    ? `\n특히 다음 단어는 절대 포함하지 마세요: ${opts.forbidden.slice(0, 40).join(", ")}`
-    : "";
-
   const body = {
     systemInstruction: {
       parts: [
         {
-          text: SYSTEM_PROMPT.replace("{limit}", String(opts.limit)) + forbiddenNote,
+          text: systemPrompt(opts.locale ?? "ko", opts.limit, opts.forbidden),
         },
       ],
     },
@@ -163,7 +183,7 @@ async function callOnceWithModel(
 
 async function callOnce(
   batch: OptimizeItem[],
-  opts: { limit: number; forbidden: string[] }
+  opts: { limit: number; forbidden: string[]; locale?: "ko" | "en" }
 ): Promise<Map<string, string>> {
   const chain = getGeminiModelChain();
   let lastError: unknown;
@@ -189,7 +209,7 @@ async function callOnce(
  */
 export async function optimizeWithGemini(
   items: OptimizeItem[],
-  opts: { limit: number; forbidden: string[] }
+  opts: { limit: number; forbidden: string[]; locale?: "ko" | "en" }
 ): Promise<Map<string, string>> {
   const result = new Map<string, string>();
   const batchSize = 20;

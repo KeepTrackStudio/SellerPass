@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SiteFooter from "../../components/SiteFooter";
+import SiteFooter from "@/components/SiteFooter";
 
 const EFFECTIVE_DATE = "2026년 12월 15일";
 const CONTACT_EMAIL = "oyc2902@gmail.com";
