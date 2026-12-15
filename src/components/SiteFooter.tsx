@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { copy } from "@/lib/copy";
-import type { Locale } from "@/lib/i18n";
+import { localeHref, type Locale } from "@/lib/i18n";
 
 const NOTION_DOC_URL =
   "https://pepper-hyssop-169.notion.site/SellerPass-437baf2da3bc8111b7d9c401c4cb17a9";
@@ -37,13 +37,13 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
             </Link>
           ) : null}
           <Link
-            href="/privacy"
+            href={localeHref(locale, "/privacy")}
             className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
           >
             {t.privacy}
           </Link>
           <Link
-            href="/terms"
+            href={localeHref(locale, "/terms")}
             className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
           >
             {t.terms}

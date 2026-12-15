@@ -29,5 +29,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.4 },
+    {
+      url: `${SITE_URL}/en/privacy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+      alternates: { languages: { ko: `${SITE_URL}/privacy`, en: `${SITE_URL}/en/privacy` } },
+    },
+    {
+      url: `${SITE_URL}/en/terms`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+      alternates: { languages: { ko: `${SITE_URL}/terms`, en: `${SITE_URL}/en/terms` } },
+    },
   ];
 }
