@@ -1,5 +1,9 @@
+import Link from "next/link";
+
 import Workspace from "../components/Workspace";
 import SiteFooter from "../components/SiteFooter";
+import SiteHeader from "../components/SiteHeader";
+import { GUIDES } from "../lib/guides";
 
 const PAINS = [
   {
@@ -73,41 +77,7 @@ export default function Home() {
         className="pointer-events-none absolute inset-x-0 top-[28rem] -z-10 h-[26rem] bg-[radial-gradient(50%_50%_at_80%_0%,rgba(16,185,129,0.16),transparent_70%)]"
       />
 
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-slate-950/70 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <a href="#top" className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-indigo-400 to-emerald-400 text-sm font-black text-slate-950">
-              S
-            </span>
-            <span className="text-sm font-black tracking-tight text-slate-50">
-              SellerPass
-            </span>
-            <span className="hidden rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline">
-              MVP v1
-            </span>
-          </a>
-          <nav className="hidden items-center gap-5 text-xs font-semibold text-slate-400 sm:flex">
-            <a className="transition hover:text-slate-100" href="#why">
-              왜 필요할까
-            </a>
-            <a className="transition hover:text-slate-100" href="#workspace">
-              변환 워크스페이스
-            </a>
-            <a className="transition hover:text-slate-100" href="#how">
-              사용법
-            </a>
-            <a className="transition hover:text-slate-100" href="#faq">
-              FAQ
-            </a>
-          </nav>
-          <a
-            href="#workspace"
-            className="rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:bg-indigo-400"
-          >
-            무료로 변환하기
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main id="top" className="mx-auto max-w-6xl px-4">
         <section className="py-12 sm:py-16">
@@ -227,6 +197,41 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section id="guides" className="scroll-mt-20 py-8">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-black text-slate-100">셀러 실무 가이드</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                엑셀 변환·상품명 정리·마진 계산을 단계별 절차와 체크리스트로 정리했습니다.
+              </p>
+            </div>
+            <Link
+              href="/guide"
+              className="text-[11px] font-bold text-indigo-300 transition hover:text-indigo-200"
+            >
+              가이드 전체 보기 <span aria-hidden>→</span>
+            </Link>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {GUIDES.map((guide) => (
+              <li key={guide.slug}>
+                <Link
+                  href={`/guide/${guide.slug}`}
+                  className="panel block h-full p-4 transition hover:border-indigo-400/30 hover:bg-white/[0.04]"
+                >
+                  <span className="text-[10.5px] font-semibold text-indigo-300">{guide.topic}</span>
+                  <span className="mt-1 block text-[12.5px] font-bold leading-snug text-slate-100">
+                    {guide.cardTitle}
+                  </span>
+                  <span className="mt-1.5 block text-[11px] leading-relaxed text-slate-500">
+                    {guide.takeaway}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="faq" className="scroll-mt-20 py-8">

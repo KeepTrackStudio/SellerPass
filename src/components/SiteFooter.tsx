@@ -24,6 +24,12 @@ export default function SiteFooter() {
           className="flex flex-wrap items-center gap-4 font-semibold text-slate-400"
         >
           <Link
+            href="/guide"
+            className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
+          >
+            셀러 가이드
+          </Link>
+          <Link
             href="/privacy"
             className="underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
           >
