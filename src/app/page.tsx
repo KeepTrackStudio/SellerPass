@@ -110,10 +110,22 @@ export default function Home() {
 
       <main id="top" className="mx-auto max-w-6xl px-4">
         <section className="py-12 sm:py-16">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300">
+          <a
+            href="https://keeptrackstudio.github.io/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-slate-100"
+          >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             KeepTrackStudio 제공 · 구매대행·위탁판매 셀러를 위한 데이터 변환 툴
-          </div>
+            <span
+              aria-hidden
+              className="text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-200"
+            >
+              ↗
+            </span>
+            <span className="sr-only">KeepTrackStudio 소개 보기 (새 창)</span>
+          </a>
           <h1 className="mt-4 max-w-3xl text-3xl font-black leading-[1.15] tracking-tight text-white sm:text-5xl">
             해외몰 상품 데이터,
             <br className="hidden sm:block" />
@@ -256,7 +268,16 @@ export default function Home() {
       <footer className="border-t border-white/5 py-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 text-[11px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            KeepTrackStudio 제공 · © 2026 KeepTrackStudio · SellerPass MVP v1
+            <a
+              href="https://keeptrackstudio.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-slate-400 underline decoration-slate-600 underline-offset-2 transition hover:text-slate-100 hover:decoration-slate-300"
+            >
+              KeepTrackStudio 소개 <span aria-hidden>↗</span>
+              <span className="sr-only">(새 창)</span>
+            </a>{" "}
+            · © 2026 KeepTrackStudio · SellerPass MVP v1
           </p>
           <p className="text-slate-500">
             SellerPass는 파일을 서버에 저장하지 않습니다.
