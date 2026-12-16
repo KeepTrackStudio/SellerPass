@@ -13,6 +13,21 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
   return (
     <footer className="border-t border-white/5 py-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 text-[11px] text-slate-500">
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300/30 bg-gradient-to-r from-amber-300/15 to-amber-500/5 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-extrabold text-amber-100">{t.coffeeTitle}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">{t.coffeeBody}</p>
+          </div>
+          <a
+            href={COFFEE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-amber-300 px-5 py-2.5 text-sm font-extrabold text-amber-950 shadow-[0_6px_20px_rgba(252,211,77,0.25)] transition hover:bg-amber-200"
+          >
+            {t.coffee} <span aria-hidden>↗</span>
+            <span className="sr-only">{t.coffeeSr}</span>
+          </a>
+        </div>
         <nav aria-label={t.otherToolsTitle} className="pb-2">
           <p className="text-xs font-bold text-slate-300">{t.otherToolsTitle}</p>
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
@@ -95,15 +110,6 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
           </nav>
         </div>
         <div className="flex flex-col gap-3 border-t border-white/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <a
-            href={COFFEE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-300/25 bg-amber-300/10 px-3 py-1.5 text-[11px] font-bold text-amber-200 transition hover:border-amber-300/50 hover:bg-amber-300/15 hover:text-amber-100"
-          >
-            {t.coffee} <span aria-hidden>↗</span>
-            <span className="sr-only">{t.coffeeSr}</span>
-          </a>
           <p className="text-slate-500">{t.noStore}</p>
         </div>
       </div>

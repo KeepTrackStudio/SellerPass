@@ -35,6 +35,15 @@ export default function SiteHeader({ locale = "ko" }: { locale?: Locale }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <a
+            href="https://buymeacoffee.com/keeptrackstudio"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-300 px-3 py-1.5 text-xs font-extrabold text-amber-950 shadow-[0_4px_14px_rgba(252,211,77,0.3)] transition hover:bg-amber-200"
+          >
+            {t.coffee}
+            <span className="sr-only">{t.coffeeSr}</span>
+          </a>
           <span
             className="inline-flex overflow-hidden rounded-lg border border-white/15 text-[11px] font-bold"
             role="group"
