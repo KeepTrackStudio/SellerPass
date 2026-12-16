@@ -26,6 +26,8 @@ const ko = {
     terms: "이용약관",
     contact: "문의",
     notion: "노션 공식 문서",
+    coffee: "☕ 커피 한 잔 후원하기",
+    coffeeSr: "(새 창)",
     noStore: "SellerPass는 파일을 서버에 저장하지 않습니다.",
   },
   workspace: {
@@ -157,6 +159,8 @@ const en: typeof ko = {
     terms: "Terms",
     contact: "Contact",
     notion: "Product docs",
+    coffee: "☕ Buy Me a Coffee",
+    coffeeSr: "(opens in a new tab)",
     noStore: "SellerPass never stores your file on a server.",
   },
   workspace: {
