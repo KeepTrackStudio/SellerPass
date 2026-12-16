@@ -88,7 +88,7 @@ export default function Home() {
             className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-slate-300 transition hover:border-white/20 hover:bg-white/10 hover:text-slate-100"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            KeepTrackStudio 제공 · 구매대행·위탁판매 셀러를 위한 데이터 변환 툴
+            by KeepTrackStudio · 구매대행·위탁판매 셀러를 위한 데이터 변환 툴
             <span
               aria-hidden
               className="text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-200"

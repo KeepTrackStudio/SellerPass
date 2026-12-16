@@ -13,7 +13,34 @@ export default function SiteFooter({ locale = "ko" }: { locale?: Locale }) {
   return (
     <footer className="border-t border-white/5 py-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 text-[11px] text-slate-500">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label={t.otherToolsTitle} className="pb-2">
+          <p className="text-xs font-bold text-slate-300">{t.otherToolsTitle}</p>
+          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {t.otherTools.map((tool) => (
+              <li key={tool.href}>
+                <a
+                  href={tool.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block h-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 transition hover:border-white/20 hover:bg-white/10"
+                >
+                  <span className="flex items-center justify-between gap-2 text-xs font-bold text-slate-200 group-hover:text-white">
+                    {tool.name}
+                    <span
+                      aria-hidden
+                      className="text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-200"
+                    >
+                      ↗
+                    </span>
+                  </span>
+                  <span className="mt-1 block leading-relaxed text-slate-400">{tool.desc}</span>
+                  <span className="sr-only">{t.studioSr}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="flex flex-col gap-3 border-t border-white/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p>
             <a
               href="https://keeptrackstudio.github.io/"

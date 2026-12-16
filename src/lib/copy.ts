@@ -29,6 +29,29 @@ const ko = {
     coffee: "☕ 커피 한 잔 후원하기",
     coffeeSr: "(새 창)",
     noStore: "SellerPass는 파일을 서버에 저장하지 않습니다.",
+    otherToolsTitle: "KeepTrackStudio의 다른 도구",
+    otherTools: [
+      {
+        name: "PainPick KR",
+        desc: "1인 개발자용 불편함 데이터·아이디어",
+        href: "https://painpick.vercel.app/",
+      },
+      {
+        name: "SheetFlow",
+        desc: "PDF 표를 엑셀로 변환",
+        href: "https://sheetflow-olive.vercel.app/",
+      },
+      {
+        name: "TaxMate",
+        desc: "홈택스 자료 공제 분류·부가세 계산",
+        href: "https://taxmate-jet.vercel.app/",
+      },
+      {
+        name: "KeepTrackStudio 공식 사이트",
+        desc: "스튜디오 소개와 전체 제품 보기",
+        href: "https://keeptrackstudio.github.io/",
+      },
+    ],
   },
   workspace: {
     missingPrefix: "필수 항목이 매핑되지 않았습니다: ",
@@ -162,6 +185,29 @@ const en: typeof ko = {
     coffee: "☕ Buy Me a Coffee",
     coffeeSr: "(opens in a new tab)",
     noStore: "SellerPass never stores your file on a server.",
+    otherToolsTitle: "More tools by KeepTrackStudio",
+    otherTools: [
+      {
+        name: "PainPick KR",
+        desc: "Pain-point data and ideas for indie makers",
+        href: "https://painpick.vercel.app/",
+      },
+      {
+        name: "SheetFlow",
+        desc: "Turn PDF tables into Excel",
+        href: "https://sheetflow-olive.vercel.app/",
+      },
+      {
+        name: "TaxMate",
+        desc: "Classify Hometax data and estimate VAT",
+        href: "https://taxmate-jet.vercel.app/",
+      },
+      {
+        name: "KeepTrackStudio",
+        desc: "About the studio and all products",
+        href: "https://keeptrackstudio.github.io/",
+      },
+    ],
   },
   workspace: {
     missingPrefix: "Required fields are not mapped: ",
